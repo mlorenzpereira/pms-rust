@@ -1,0 +1,20 @@
+{
+  "id": 106,
+  "slug": "json-request-bodies",
+  "title": "JSON Request Bodies",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "Json extractor",
+    "#[derive(Deserialize)]",
+    "POST handlers",
+    "rejections"
+  ],
+  "description": "Accept JSON in POST bodies and return JSON.\n\nImplement `pub fn app() -> Router` with these routes:\n\n| Method | Path | Request body | Response |\n|---|---|---|---|\n| POST | `/sum` | `{\"numbers\": [i64, ...]}` | `{\"sum\": i64, \"count\": usize}` |\n| POST | `/greet` | `{\"name\": \"text\"}` | `{\"message\": \"Hello, {name}!\"}` |\n\nThe `sum` of an empty list is `0`, and `count` is the number of entries.\n\nLet axum handle bad input: a body that is not valid JSON returns `400`, a body with the wrong shape (missing field, wrong type) returns `422`, and a request without `Content-Type: application/json` returns `415`.\n\n**Examples**\n\n```\nPOST /sum    {\"numbers\":[1,2,3]}  -> 200 {\"sum\":6,\"count\":3}\nPOST /sum    {\"numbers\":[]}       -> 200 {\"sum\":0,\"count\":0}\nPOST /greet  {\"name\":\"Ada\"}       -> 200 {\"message\":\"Hello, Ada!\"}\nPOST /sum    {}                   -> 422\nPOST /sum    {not json            -> 400\n```",
+  "notes": "### Json extractor\n`Json<T>` as a handler argument reads the request body, checks the content type, and deserializes it into `T`. Destructure it like `Json(req): Json<MyRequest>`.\n\n### #[derive(Deserialize)]\nDeriving `Deserialize` lets serde build your struct from JSON. Every required field must be present with the right type, otherwise the request is rejected.\n\n### POST handlers\nRegister a handler with `post(...)`. The `Json` extractor works for any method that carries a body; `POST` is the usual choice for creating or computing something.\n\n### Rejections\n`Json` answers failures itself: `400` for malformed syntax, `422` for valid JSON that does not match the type, and `415` when the content type is missing. You do not need to write these checks yourself.",
+  "hints": [
+    "Give `SumRequest` a `numbers: Vec<i64>` field and derive `Deserialize`.",
+    "`let total: i64 = req.numbers.iter().sum();` and `count: req.numbers.len()`.",
+    "Register the handlers with `post(sum)` and `post(greet)`."
+  ]
+}

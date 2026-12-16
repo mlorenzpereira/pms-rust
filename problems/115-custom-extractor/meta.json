@@ -1,0 +1,19 @@
+{
+  "id": 115,
+  "slug": "custom-extractor",
+  "title": "Custom Extractor",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "FromRequestParts",
+    "custom extractor",
+    "custom rejection"
+  ],
+  "description": "Write a custom extractor `AuthUser` that reads a Bearer token and turns it into a user.\n\nImplement `impl<S> FromRequestParts<S> for AuthUser` (with `S: Send + Sync`) and `IntoResponse` for `AuthError`.\n\n**Token rules** (`Authorization: Bearer <token>`):\n\n- `tok-alice` -> user `alice` (role `user`)\n- `tok-root` -> user `root` (role `admin`)\n- missing header, or a scheme other than `Bearer` -> 401 `{\"error\":\"missing or malformed token\"}`\n- any other token -> 401 `{\"error\":\"invalid token\"}`\n\n**Routes**\n\n| Method | Path | Result |\n|---|---|---|\n| GET | `/me` | 200 `{\"name\":..,\"role\":\"user\"|\"admin\"}` |\n| GET | `/admin` | 200 `{\"message\":\"welcome, <name>\"}` for admins; 403 `{\"error\":\"forbidden\"}` for normal users |\n\nEvery route that uses `AuthUser` returns 401 JSON when auth fails, before the handler runs.\n\n**Examples**\n\n```\nGET /me      Authorization: Bearer tok-alice  -> 200 {\"name\":\"alice\",\"role\":\"user\"}\nGET /me      (no header)                      -> 401 {\"error\":\"missing or malformed token\"}\nGET /me      Authorization: Bearer nope       -> 401 {\"error\":\"invalid token\"}\nGET /admin   Authorization: Bearer tok-alice  -> 403 {\"error\":\"forbidden\"}\nGET /admin   Authorization: Bearer tok-root   -> 200 {\"message\":\"welcome, root\"}\n```\n\nThe tests call `app().oneshot(request)`; `app()` is `pub fn app() -> Router`.",
+  "notes": "### Extractors\nAn extractor is any type a handler argument can be built from. Parts-only extractors (headers, path, query) implement `FromRequestParts`, so they can run before the body is read.\n\n```rust\nasync fn me(user: AuthUser) -> String { format!(\"hi {}\", user.name) }\n```\n\n### FromRequestParts\nImplement `from_request_parts(parts: &mut Parts, state: &S)`. Read `parts.headers`, return `Ok(value)` or `Err(rejection)`. Use `?` with `ok_or(...)` to keep it short.\n\n```rust\nlet v = parts.headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok());\n```\n\n### Custom rejections\nThe `Rejection` associated type must implement `IntoResponse`. Making it your own enum lets you choose the status and JSON body per failure, instead of accepting axum's default plain-text error.\n\nAuthorization (403) is a handler concern here: the extractor only answers \"who is this?\", and the handler decides \"may they do this?\".",
+  "hints": [
+    "Read the header with `parts.headers.get(header::AUTHORIZATION)`, then `strip_prefix(\"Bearer \")`.",
+    "Map the token to a user in a `match`; anything else returns `Err(AuthError::InvalidToken)`.",
+    "In `/admin`, check `user.is_admin` and return `(StatusCode::FORBIDDEN, Json(json!({...})))` when it is false."
+  ]
+}

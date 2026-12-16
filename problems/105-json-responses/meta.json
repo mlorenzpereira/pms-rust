@@ -1,0 +1,20 @@
+{
+  "id": 105,
+  "slug": "json-responses",
+  "title": "JSON Responses",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "Json<T>",
+    "#[derive(Serialize)]",
+    "serde rename",
+    "Result handlers"
+  ],
+  "description": "Return structured data as JSON.\n\nImplement `pub fn app() -> Router` with these routes. Every JSON response has `Content-Type: application/json`.\n\n| Method | Path | Response |\n|---|---|---|\n| GET | `/health` | `{\"status\":\"ok\",\"serviceName\":\"pms-axum\"}` |\n| GET | `/items` | a JSON array of all items |\n| GET | `/items/{id}` | one item (`id` is a `u32`), or `404 Not Found` with an empty body if it does not exist |\n\nThe catalog is fixed (hard-code it inside your code):\n\n| id | name | price_cents |\n|---|---|---|\n| 1 | Notebook | 450 |\n| 2 | Pen | 120 |\n\nItems are serialized with camelCase keys, so the field `price_cents` appears as `priceCents`. The health struct has a field `service_name` that must be serialized as `serviceName`.\n\n**Examples**\n\n```\nGET /health   -> 200 {\"status\":\"ok\",\"serviceName\":\"pms-axum\"}\nGET /items/2  -> 200 {\"id\":2,\"name\":\"Pen\",\"priceCents\":120}\nGET /items/9  -> 404\n```",
+  "notes": "### Json<T>\n`axum::Json<T>` serializes `T` to JSON and sets the content type. As a return type it is used like any other `IntoResponse`.\n\n```rust\nasync fn ping() -> Json<serde_json::Value> { Json(serde_json::json!({\"ok\": true})) }\n```\n\n### #[derive(Serialize)]\nDeriving `Serialize` from serde turns a struct into a JSON object with one key per field.\n\n### serde rename\nUse `#[serde(rename = \"...\")]` on one field, or `#[serde(rename_all = \"camelCase\")]` on the whole struct, to change JSON key names without changing your Rust names.\n\n### Result handlers\n`Result<Json<T>, StatusCode>` lets a handler return either a JSON body or an error status. Use `.ok_or(StatusCode::NOT_FOUND)` to turn an `Option` into that `Result`.",
+  "hints": [
+    "Put `#[serde(rename = \"serviceName\")]` on the `service_name` field.",
+    "`#[serde(rename_all = \"camelCase\")]` on `Item` handles `price_cents`.",
+    "For `/items/{id}`: `iter().find(...)`, then `.map(Json).ok_or(StatusCode::NOT_FOUND)`."
+  ]
+}

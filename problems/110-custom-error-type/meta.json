@@ -1,0 +1,19 @@
+{
+  "id": 110,
+  "slug": "custom-error-type",
+  "title": "Custom Error Type",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "IntoResponse for enums",
+    "Result<Json<T>, AppError>",
+    "? in handlers"
+  ],
+  "description": "Centralize error responses in one `AppError` type.\n\nImplement `pub fn app() -> Router` and `impl IntoResponse for AppError`. The starter defines `Item`, `DivideInput`, `Quotient` and the `AppError` enum with two variants.\n\n- `AppError::NotFound(msg)` becomes status `404`.\n- `AppError::BadRequest(msg)` becomes status `400`.\n- Every error body is JSON: `{\"error\": \"<msg>\"}` with a JSON content type.\n\nRoutes:\n\n| Method | Path          | Behaviour |\n|--------|---------------|-----------|\n| GET    | `/items/{id}` | 200 `Item` for id 1 (`apple`) and 2 (`banana`); otherwise `NotFound(\"item {id} not found\")` |\n| POST   | `/divide`     | 200 `{\"quotient\": a / b}` (truncates toward zero); `b == 0` gives `BadRequest(\"division by zero\")` |\n\n**Examples**\n\n```\nGET  /items/1                    -> 200 {\"id\":1,\"name\":\"apple\"}\nGET  /items/9                    -> 404 {\"error\":\"item 9 not found\"}\nPOST /divide {\"a\":10,\"b\":3}      -> 200 {\"quotient\":3}\nPOST /divide {\"a\":1,\"b\":0}       -> 400 {\"error\":\"division by zero\"}\n```",
+  "notes": "### IntoResponse for enums\nImplementing `IntoResponse` for your error type lets handlers return it directly. Match on the variant to choose the status code and message, then build the response from a `(StatusCode, body)` tuple.\n\n```rust\nimpl IntoResponse for MyError {\n    fn into_response(self) -> Response { (StatusCode::BAD_REQUEST, \"bad\").into_response() }\n}\n```\n\n### Result<Json<T>, AppError>\nA handler can return `Result<Json<T>, AppError>`. On `Ok`, the success value is converted to a response. On `Err`, the error is converted through your `IntoResponse` impl. Both sides must implement `IntoResponse`.\n\n### ? in handlers\nThe `?` operator returns early with `Err`, so helper functions that return `Result<_, AppError>` can be chained cleanly. This keeps handler bodies focused on the happy path.\n\n```rust\nlet item = find_item(id)?;\nOk(Json(item))\n```",
+  "hints": [
+    "Implement `into_response` with a `match self` that returns `(status, Json(json!({'error': msg})))`.",
+    "Write `find_item(id) -> Result<Item, AppError>` and let the `get_item` handler use `?` on it.",
+    "Check `b == 0` in `divide` and return `Err(AppError::BadRequest(...))` before dividing."
+  ]
+}

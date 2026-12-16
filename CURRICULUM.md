@@ -107,3 +107,32 @@ Format per line: id. title — key concepts — task idea
 98. Mini JSON Parser — recursive enums (Value), Peekable<Chars>, Result errors, Box/Vec/HashMap — parse null/bool/number/string/array/object
 99. Event Bus — Box<dyn Fn(&Event)>, HashMap<String, Vec<...>>, closures capturing Rc<RefCell<>> — subscribe/emit
 100. Custom Smart Pointer — Deref, DerefMut, Drop, Rc<Cell<usize>> drop counter — MyBox<T> and a guard that logs on drop
+
+## Axum track (101-120) — track "axum", local runner only (axum 0.8, tokio, tower, serde, serde_json)
+Every problem exposes `pub fn app() -> Router` (or `pub fn app(state) -> Router` when noted) and is tested with `app().oneshot(request)`.
+
+### Easy (101-107)
+101. Hello, Axum — Router, handlers, route + get — GET / and /about return text
+102. Path Parameters — Path<T> extractor, tuple paths, `{id}` syntax, typed parsing (400 on bad u32) — /users/{id}, /add/{a}/{b}
+103. Query Parameters — Query<T>, serde Deserialize, Option fields and #[serde(default)] — /greet?name=&excited=
+104. Status Codes and Fallback — StatusCode, (StatusCode, body) tuples as IntoResponse, Router::fallback — /teapot 418, /created 201, custom 404 text
+105. JSON Responses — Json<T>, #[derive(Serialize)], serde rename — GET /health {"status":"ok","uptime_checks":..}, GET /items list
+106. JSON Request Bodies — Json extractor, #[derive(Deserialize)], POST handlers — POST /sum {"numbers":[..]} -> {"sum":..,"count":..}
+107. Method Routing — get().post().delete() chaining on one path, 405 behavior, any() — /resource
+
+### Medium (108-114)
+108. Shared State — State<T>, Router::with_state, Arc<AtomicU64> counter, Clone state — /visit increments, /count reads
+109. In-Memory Todo API — Arc<Mutex<HashMap>>, Path + Json together, 201/404/204 — CRUD /todos
+110. Custom Error Type — enum AppError implementing IntoResponse, Result<Json<T>, AppError>, ? in handlers, JSON error body {"error":..}
+111. Headers In and Out — HeaderMap extractor, reading User-Agent / X-Api-Key, setting response headers via ([(HeaderName, value)], body) — /whoami, /secure
+112. Nested and Merged Routers — Router::nest, Router::merge, modular route fns — /api/v1/users, /api/v1/posts, /health
+113. Request Validation — handling JsonRejection (Result<Json<T>, JsonRejection>), validation rules, 422 with field errors JSON — POST /signup
+114. Pagination and Filtering — Query with defaults, filtering + sorting + paging a Vec in State, response meta {page, per_page, total, items}
+
+### Hard (115-120)
+115. Custom Extractor — impl FromRequestParts for AuthUser (Bearer token lookup), custom rejection 401 JSON — /me, /admin (403 for non-admin)
+116. Middleware with from_fn — axum::middleware::from_fn, Next, adding x-request-id / x-response-time headers, short-circuit auth guard on a route_layer
+117. Rate Limiter Middleware — middleware::from_fn_with_state, per-API-key counters in Arc<Mutex<HashMap>>, 429 with retry info, limits configurable via app(limit)
+118. URL Shortener — POST /shorten (201 + code, idempotent per URL), GET /{code} Redirect (307/308) with Location header, GET /stats/{code} hit counter, validation
+119. Background Jobs — tokio::spawn worker + tokio::sync::mpsc, POST /jobs returns 202 + id, GET /jobs/{id} status pending/done with result; tests poll briefly with tokio::time::sleep (bounded, < 2s)
+120. Mini Bank API (capstone) — State with RwLock, accounts + atomic transfers, AppError -> status mapping (404/409/422), JSON everywhere, idempotent transfer ids

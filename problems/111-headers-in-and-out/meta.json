@@ -1,0 +1,19 @@
+{
+  "id": 111,
+  "slug": "headers-in-and-out",
+  "title": "Headers In and Out",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "HeaderMap extractor",
+    "Reading headers",
+    "Setting response headers"
+  ],
+  "description": "Read request headers and set response headers.\n\nImplement `pub fn app() -> Router`.\n\n- `GET /whoami` returns the `User-Agent` header value as the body, or `anonymous` when the header is missing. The response is `text/plain; charset=utf-8` and includes the header `x-served-by: pms`.\n- `GET /secure` checks the `X-Api-Key` header:\n  - missing header: `401` with `WWW-Authenticate: ApiKey` and body `missing api key`\n  - header present but not `secret123`: `403` with body `invalid api key`\n  - `secret123`: `200` with body `welcome`\n\n**Examples**\n\n```\nGET /whoami  (User-Agent: curl/8.0)  -> 200 \"curl/8.0\"   x-served-by: pms\nGET /whoami                          -> 200 \"anonymous\"\nGET /secure                          -> 401  WWW-Authenticate: ApiKey\nGET /secure  (X-Api-Key: nope)       -> 403\nGET /secure  (X-Api-Key: secret123)  -> 200 \"welcome\"\n```",
+  "notes": "### HeaderMap extractor\n`HeaderMap` is an extractor that gives you every request header. Use `headers.get(name)` with a `HeaderName` constant such as `header::USER_AGENT` or a plain string. The value is a `HeaderValue`, which may not be valid UTF-8, so convert it with `to_str()`.\n\n```rust\nlet agent = headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok());\n```\n\n### Reading headers\nHeader names are case-insensitive, so `X-Api-Key` and `x-api-key` match the same entry. A missing header and an unreadable value both produce `None`, so handle them the same way.\n\n### Setting response headers\nA tuple whose first element is an array of `(HeaderName, value)` pairs adds those headers to the response. Put the array before the body and, if you need a status code, put it first.\n\n```rust\n([(header::CONTENT_TYPE, \"text/plain\")], \"hello\")\n```",
+  "hints": [
+    "Take `headers: HeaderMap` as a handler argument and read `header::USER_AGENT` from it.",
+    "Return a tuple whose first element is an array of `(HeaderName, value)` pairs, then the agent string as the body.",
+    "For `/secure`, match on `headers.get('x-api-key')` with three arms: missing, wrong, and correct."
+  ]
+}

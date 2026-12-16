@@ -1,0 +1,19 @@
+{
+  "id": 109,
+  "slug": "todo-api",
+  "title": "In-Memory Todo API",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "Arc<Mutex<HashMap>>",
+    "Path + Json together",
+    "201 / 404 / 204"
+  ],
+  "description": "Build a CRUD todo API backed by an in-memory store.\n\nImplement `pub fn app() -> Router`. The starter defines `Todo`, `TodoInput` (`title` plus optional `done`, default `false`), `Store` and `Db = Arc<Mutex<Store>>`.\n\nIds start at `1` and are never reused, even after a delete.\n\n| Method | Path          | Success                       | Not found |\n|--------|---------------|-------------------------------|-----------|\n| GET    | `/todos`      | 200 JSON array, sorted by id  | -         |\n| POST   | `/todos`      | 201 created `Todo`            | -         |\n| GET    | `/todos/{id}` | 200 `Todo`                    | 404       |\n| PUT    | `/todos/{id}` | 200 updated `Todo` (replaces title and done) | 404 |\n| DELETE | `/todos/{id}` | 204 empty body                | 404       |\n\nA non-numeric id (`/todos/abc`) is rejected by axum with 400.\n\n**Examples**\n\n```\nPOST /todos {\"title\":\"buy milk\"}          -> 201 {\"id\":1,\"title\":\"buy milk\",\"done\":false}\nGET  /todos/1                             -> 200 {\"id\":1,...}\nPUT  /todos/1 {\"title\":\"x\",\"done\":true}   -> 200 {\"id\":1,\"title\":\"x\",\"done\":true}\nDELETE /todos/1                           -> 204\nGET  /todos/1                             -> 404\nGET  /todos/abc                           -> 400\n```",
+  "notes": "### Arc<Mutex<HashMap>>\nHandlers run concurrently, so shared mutable data needs synchronization. `Arc` shares ownership between clones of the state, and `Mutex` gives exclusive access. Lock the mutex, do the work, and drop the guard before returning.\n\n```rust\nlet mut store = db.lock().unwrap();\nstore.todos.insert(id, todo);\n```\n\n### Path + Json together\nExtractors can be combined in one handler. `Path<u64>` pulls the id from the URL, and `Json<T>` parses the body. Put `State` first, then `Path`, then `Json` last, because `Json` consumes the request body.\n\n```rust\nasync fn update(State(db): State<Db>, Path(id): Path<u64>, Json(input): Json<TodoInput>) { }\n```\n\n### 201 / 404 / 204\nReturn a status code with the body using a tuple such as `(StatusCode::CREATED, Json(todo))`. Return `Err(StatusCode::NOT_FOUND)` from a `Result` for the error path. A `StatusCode` on its own produces an empty body, which suits `204 No Content`.",
+  "hints": [
+    "Give each method its own `async fn`. Use `State<Db>` and `Path<u64>` to read shared state and the id.",
+    "Attach several methods to one path: `.route('/todos/{id}', get(get_todo).put(update_todo).delete(delete_todo))`.",
+    "Use `store.todos.get_mut(&id).ok_or(StatusCode::NOT_FOUND)?` for update, and `store.todos.remove(&id)` for delete."
+  ]
+}

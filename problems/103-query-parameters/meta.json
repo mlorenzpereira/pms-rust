@@ -1,0 +1,20 @@
+{
+  "id": 103,
+  "slug": "query-parameters",
+  "title": "Query Parameters",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "Query<T>",
+    "serde Deserialize",
+    "Option fields",
+    "#[serde(default)]"
+  ],
+  "description": "Read `?key=value` pairs from the query string into a typed struct.\n\nImplement `pub fn app() -> Router` with these routes:\n\n| Method | Path | Response (text) |\n|---|---|---|\n| GET | `/greet` | `Hello, {name}` + `!` if `excited` is true, else `.` |\n| GET | `/search` | `q={q} page={page}` |\n\nFor `/greet`:\n- `name` is optional; when missing use `stranger`.\n- `excited` is an optional bool; when missing it is `false`.\n\nFor `/search`:\n- `q` is required (a text value).\n- `page` is an optional `u32`; when missing it is `1`.\n\nA query value of the wrong type (e.g. `excited=maybe`, `page=x`) or a missing required field returns `400 Bad Request`. Percent-encoded values are decoded for you (`Jo%20Doe` becomes `Jo Doe`).\n\n**Examples**\n\n```\nGET /greet                          -> 200 \"Hello, stranger.\"\nGET /greet?name=Ada                 -> 200 \"Hello, Ada.\"\nGET /greet?name=Ada&excited=true    -> 200 \"Hello, Ada!\"\nGET /greet?name=Jo%20Doe            -> 200 \"Hello, Jo Doe.\"\nGET /search?q=rust&page=2           -> 200 \"q=rust page=2\"\nGET /search?q=rust                  -> 200 \"q=rust page=1\"\nGET /search?page=2                  -> 400\nGET /greet?excited=maybe            -> 400\n```",
+  "notes": "### Query<T>\n`Query<T>` parses the URL query string into any type `T` that implements `Deserialize`. Destructure it like `Query(params): Query<MyParams>`.\n\n```rust\nasync fn handler(Query(p): Query<Params>) -> String { p.q }\n```\n\n### serde Deserialize\nDerive `Deserialize` on the params struct. Each field name must match a query key. Unknown extra keys are ignored by default.\n\n### Option fields\nA field of type `Option<T>` may be absent from the query. A required field of type `String` that is missing makes axum answer `400 Bad Request`.\n\n### #[serde(default)]\n`#[serde(default)]` fills in a missing field with `Default::default()`. Pair it with a function to choose your own default:\n\n```rust\n#[serde(default = \"ten\")]\nsize: u32,\n```",
+  "hints": [
+    "Two structs with `#[derive(Deserialize)]`: one for `/greet`, one for `/search`.",
+    "For `/greet`: `Option<String>` plus `#[serde(default)] excited: bool`, then `unwrap_or_else` for the name.",
+    "For `/search`: `#[serde(default = \"default_page\")]` with `fn default_page() -> u32 { 1 }`."
+  ]
+}

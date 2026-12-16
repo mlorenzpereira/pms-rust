@@ -1,0 +1,19 @@
+{
+  "id": 112,
+  "slug": "nested-and-merged-routers",
+  "title": "Nested and Merged Routers",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "Router::nest",
+    "Router::merge",
+    "modular route functions"
+  ],
+  "description": "Organize routes into small router functions and compose them.\n\nImplement these `pub fn`s (all return `Router`):\n\n- `health_router()`: `GET /health` returns text `ok`. It is mounted at the top level (not under `/api/v1`).\n- `users_router()`: `GET /users` returns a JSON array of users, and `GET /users/{id}` returns one user or 404. Seed data: `[{\"id\":1,\"name\":\"Ada\"},{\"id\":2,\"name\":\"Linus\"}]`.\n- `posts_router()`: `GET /posts` returns a JSON array of posts. Seed data: `[{\"id\":1,\"title\":\"Hello\"},{\"id\":2,\"title\":\"Ownership\"}]`.\n- `api_v1()`: merges `users_router()` and `posts_router()`.\n- `app()`: `health_router()` plus `api_v1()` nested under `/api/v1`.\n\n**Examples**\n\n```\nGET /health                 -> 200 \"ok\"\nGET /api/v1/users           -> 200 [{\"id\":1,\"name\":\"Ada\"},{\"id\":2,\"name\":\"Linus\"}]\nGET /api/v1/users/2         -> 200 {\"id\":2,\"name\":\"Linus\"}\nGET /api/v1/users/99        -> 404\nGET /api/v1/posts           -> 200 [{\"id\":1,...},{\"id\":2,...}]\nGET /users                  -> 404 (not nested)\n```",
+  "notes": "### Router::nest\n`nest(prefix, router)` mounts every route of `router` under `prefix`. This keeps the inner router unaware of its full path, so the same module can be mounted at different prefixes.\n\n```rust\nlet api = Router::new().route(\"/users\", get(list));\nlet app = Router::new().nest(\"/api/v1\", api);\n```\n\n### Router::merge\n`merge(other)` combines two routers at the same level. Use it when routes should live side by side under the same prefix, as with users and posts above. Merging two routers that register the same path and method is a bug.\n\n### modular route functions\nA `fn xxx_router() -> Router` per feature keeps related handlers and routes together. Composing these functions at the top level makes the URL layout easy to read and easy to change.",
+  "hints": [
+    "Each `*_router()` returns `Router::new().route(...)` with its own handlers.",
+    "`api_v1()` can be `users_router().merge(posts_router())`.",
+    "`app()` should be `health_router().nest('/api/v1', api_v1())`."
+  ]
+}

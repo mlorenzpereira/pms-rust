@@ -27,10 +27,10 @@ def main():
             errs.append("difficulty must be easy|medium|hard")
         if errs:
             print("FAIL %03d %s meta: %s" % (p["id"], p["dir"], errs)); bad += 1; continue
-        r = run_tests(p["solution"], p["tests"], sandbox=sandbox)
+        r = run_tests(p["solution"], p["tests"], sandbox=sandbox, track=p["track"])
         if r["status"] != "passed" or len(r["tests"]) < 3:
             print("FAIL %03d %s solution: %s (%d tests)\n%s" % (p["id"], p["dir"], r["status"], len(r["tests"]), r["output"][-3000:])); bad += 1; continue
-        s = run_tests(p["starter"], p["tests"], sandbox=sandbox)
+        s = run_tests(p["starter"], p["tests"], sandbox=sandbox, track=p["track"])
         if s["status"] == "compile_error" or s["status"] == "timeout":
             print("FAIL %03d %s starter: %s\n%s" % (p["id"], p["dir"], s["status"], s["output"][-3000:])); bad += 1; continue
         if s["status"] == "passed":

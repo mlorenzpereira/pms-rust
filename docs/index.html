@@ -20,7 +20,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 16px;
 .bar{width:180px;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex}
 .bar i{display:block;height:100%}
 .pill{padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.easy{color:var(--green);background:#3fb95022}.medium{color:var(--yellow);background:#d2992222}.hard{color:var(--red);background:#f8514922}
+.axum{color:var(--blue);background:#58a6ff22}.easy{color:var(--green);background:#3fb95022}.medium{color:var(--yellow);background:#d2992222}.hard{color:var(--red);background:#f8514922}
 /* sidebar */
 #side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
 .filters{padding:10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border)}
@@ -91,6 +91,7 @@ details summary{cursor:pointer;color:var(--muted);margin-top:8px}
   <aside id="side">
     <div class="filters">
       <input id="q" placeholder="Search title or concept…">
+      <div class="seg" id="ftrack"></div>
       <div class="seg" id="fdiff"></div>
       <div class="seg" id="fstat"></div>
     </div>
@@ -127,7 +128,7 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || localStorage.getI
 let LOCAL = false; // true when served by server.py (offline cargo); false on GitHub Pages (Rust Playground)
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-let P = [], cur = null, tab = "problem", fDiff = "all", fStat = "all", running = false, hintsShown = 0, solutionCache = {};
+let P = [], cur = null, tab = "problem", fTrack = "all", fDiff = "all", fStat = "all", running = false, hintsShown = 0, solutionCache = {};
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
@@ -190,20 +191,22 @@ function seg(el, opts, val, set){
   el.innerHTML = ""; opts.forEach(([v, label]) => { const b = document.createElement("button"); b.textContent = label; b.className = v === val ? "on" : ""; b.onclick = () => { set(v); renderSide(); }; el.appendChild(b); });
 }
 function renderSide(){
+  seg($("ftrack"), [["all","All tracks"],["core","Rust core"],["axum","Axum"]], fTrack, v => fTrack = v);
   seg($("fdiff"), [["all","All"],["easy","Easy"],["medium","Medium"],["hard","Hard"]], fDiff, v => fDiff = v);
   seg($("fstat"), [["all","Any status"],["todo","Unsolved"],["solved","Solved"]], fStat, v => fStat = v);
   const q = $("q").value.toLowerCase().trim();
   $("list").innerHTML = "";
-  P.filter(p => (fDiff === "all" || p.difficulty === fDiff) && (fStat === "all" || (fStat === "solved") === !!S.solved[p.id]) &&
+  P.filter(p => (fTrack === "all" || (p.track || "core") === fTrack) && (fDiff === "all" || p.difficulty === fDiff) && (fStat === "all" || (fStat === "solved") === !!S.solved[p.id]) &&
     (!q || (p.title + " " + p.concepts.join(" ")).toLowerCase().includes(q)))
    .forEach(p => {
     const d = document.createElement("div"); d.className = "item" + (cur && cur.id === p.id ? " active" : "");
     const st = stat(p);
-    d.innerHTML = `<span class="num">${p.id}</span><span class="t">${esc(p.title)}</span><span class="pill ${p.difficulty}">${p.difficulty[0]}</span><span class="st">${st === "solved" ? "✅" : st === "tried" ? "•" : ""}</span>`;
+    d.innerHTML = `<span class="num">${p.id}</span><span class="t">${esc(p.title)}</span>${p.track === "axum" ? '<span class="pill axum">ax</span>' : ""}<span class="pill ${p.difficulty}">${p.difficulty[0]}</span><span class="st">${st === "solved" ? "✅" : st === "tried" ? "•" : ""}</span>`;
     d.onclick = () => open(p.id); $("list").appendChild(d);
   });
   const n = P.length, by = d => P.filter(p => p.difficulty === d && S.solved[p.id]).length, total = Object.keys(S.solved).filter(k => S.solved[k]).length;
-  $("ptext").textContent = `${total}/${n} solved · E ${by("easy")} · M ${by("medium")} · H ${by("hard")}`;
+  const ax = P.filter(p => p.track === "axum"), axDone = ax.filter(p => S.solved[p.id]).length;
+  $("ptext").textContent = `${total}/${n} solved · E ${by("easy")} · M ${by("medium")} · H ${by("hard")}` + (ax.length ? ` · Axum ${axDone}/${ax.length}` : "");
   $("pbar").innerHTML = ["easy","medium","hard"].map(d => `<i style="width:${by(d) / Math.max(n,1) * 100}%;background:var(--${d === "easy" ? "green" : d === "medium" ? "yellow" : "red"})"></i>`).join("");
 }
 
@@ -232,7 +235,7 @@ function open(id){
   if (cur) S.code[cur.id] = $("code").value;
   cur = p; S.current = id; save(); hintsShown = 0;
   $("title").textContent = `${p.id}. ${p.title}`;
-  $("meta").innerHTML = `<span class="pill ${p.difficulty}">${p.difficulty}</span>` + p.concepts.map(c => `<span class="concept">${esc(c)}</span>`).join("");
+  $("meta").innerHTML = (p.track === "axum" ? '<span class="pill axum">axum</span>' : "") + `<span class="pill ${p.difficulty}">${p.difficulty}</span>` + p.concepts.map(c => `<span class="concept">${esc(c)}</span>`).join("");
   $("code").value = S.code[id] != null ? S.code[id] : p.starter; syncEditor();
   $("code").scrollTop = 0;
   $("status").textContent = S.solved[id] ? "✓ solved before" : ""; $("status").className = "status" + (S.solved[id] ? " ok" : "");
@@ -284,7 +287,13 @@ ta.addEventListener("keydown", e => {
 /* ---------- run ---------- */
 async function run(){
   if (running || !cur) return; running = true;
-  const p = cur, code = ta.value; S.code[p.id] = code; S.attempts[p.id] = (S.attempts[p.id] || 0) + 1; save();
+  const p = cur, code = ta.value;
+  if (!LOCAL && p.track === "axum") {
+    running = false; $("status").textContent = "Needs the local runner"; $("status").className = "status bad";
+    $("outbody").innerHTML = `<div>The online Rust Playground does not ship the <code>axum</code> crate, so axum exercises run on your machine:</div><div class="raw">git clone https://github.com/mlorenzpereira/pms-rust\ncd pms-rust && ./start.sh\n# open http://127.0.0.1:8787  (first axum run downloads crates once, then works offline)</div><div style="margin-top:8px">Your code is saved here; reading, hints and the solution still work.</div>`;
+    S.code[p.id] = code; save(); return;
+  }
+  S.code[p.id] = code; S.attempts[p.id] = (S.attempts[p.id] || 0) + 1; save();
   $("run").disabled = true; $("status").textContent = "compiling & running cargo test…"; $("status").className = "status run";
   $("outbody").innerHTML = '<div class="empty">Running…</div>';
   let r;

@@ -1,0 +1,20 @@
+{
+  "id": 104,
+  "slug": "status-codes-and-fallback",
+  "title": "Status Codes and Fallback",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "StatusCode",
+    "(StatusCode, body) tuples",
+    "IntoResponse",
+    "Router::fallback"
+  ],
+  "description": "Control the status code of a response and handle unknown paths yourself.\n\nImplement `pub fn app() -> Router` with these routes:\n\n| Method | Path | Response |\n|---|---|---|\n| GET | `/teapot` | `418`, text body `I'm a teapot` |\n| GET | `/created` | `201 Created`, text body `created` |\n| GET | `/empty` | `204 No Content` (empty body) |\n| GET | `/status/{code}` | that status code (a `u16`), text body `status {code}` |\n| any other path | fallback | `404 Not Found`, text body `no such page: {path}` |\n\nFor `/status/{code}`: a code that is not a valid HTTP status (for example `1000` or `99`) returns `400 Bad Request`, with any text body. A non-numeric code (e.g. `abc`) is also `400`.\n\n**Examples**\n\n```\nGET /teapot        -> 418 \"I'm a teapot\"\nGET /created       -> 201 \"created\"\nGET /empty         -> 204 (no body)\nGET /status/503    -> 503 \"status 503\"\nGET /status/1000   -> 400\nGET /nope          -> 404 \"no such page: /nope\"\n```",
+  "notes": "### StatusCode\n`axum::http::StatusCode` names every standard status: `StatusCode::CREATED`, `StatusCode::IM_A_TEAPOT`, and so on. `StatusCode::from_u16` builds one from a number and returns a `Result` for invalid codes.\n\n### IntoResponse and tuples\nAny handler return type that implements `IntoResponse` works. A tuple `(StatusCode, body)` sets the status and the body together. Use `.into_response()` when a handler must return different types on different branches.\n\n```rust\n(StatusCode::ACCEPTED, \"queued\")\n```\n\n### Router::fallback\n`fallback` registers one handler for every request that matches no route. Without it axum returns an empty 404. A handler that takes `Uri` can echo back the path it was asked for.\n\n### Status from input\nWhen the status comes from user input, validate it first. An invalid value should become a 4xx instead of a panic.",
+  "hints": [
+    "`(StatusCode::IM_A_TEAPOT, \"I'm a teapot\")` is a complete handler return value.",
+    "For `/status/{code}`, return `Response`; call `StatusCode::from_u16(code)` and `match` on the `Result`.",
+    "`.fallback(not_found)` where `async fn not_found(uri: Uri) -> (StatusCode, String)`."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": 101,
+  "slug": "hello-axum",
+  "title": "Hello, Axum",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "Router",
+    "handlers",
+    "route + get"
+  ],
+  "description": "Build your first axum app.\n\nImplement `pub fn app() -> Router` with two routes:\n\n- `GET /` returns the text `Hello, Axum!`\n- `GET /about` returns the text `PMS Rust axum track`\n\nThe tests call your router directly (no real network), like `app().oneshot(request)`.\n\n**Examples**\n\n```\nGET /       -> 200 \"Hello, Axum!\"\nGET /about  -> 200 \"PMS Rust axum track\"\nGET /nope   -> 404\n```",
+  "notes": "### Router\n`Router` maps paths to handlers. Build it with `Router::new()` and chain `.route(path, method_router)`.\n\n```rust\nlet app = Router::new().route(\"/ping\", get(ping));\n```\n\n### Handlers\nA handler is an `async fn` whose return type implements `IntoResponse`. `&'static str` and `String` become a `200 OK` text response.\n\n```rust\nasync fn ping() -> &'static str { \"pong\" }\n```\n\n### route + get\n`get(handler)` builds a method router that only answers `GET`. Unknown paths return `404 Not Found` automatically.\n\n### Running it for real\nIn a binary you would serve the router with tokio:\n\n```rust\nlet listener = tokio::net::TcpListener::bind(\"0.0.0.0:3000\").await.unwrap();\naxum::serve(listener, app()).await.unwrap();\n```",
+  "hints": [
+    "Write two `async fn` handlers that return `&'static str`.",
+    "`Router::new().route(\"/\", get(root)).route(\"/about\", get(about))`"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": 118,
+  "slug": "url-shortener",
+  "title": "URL Shortener",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "Path parameters",
+    "307 redirect",
+    "State with Mutex"
+  ],
+  "description": "Build a URL shortener with shared in-memory state.\n\n**Rules**\n\n- A URL is valid if it starts with `http://` or `https://` and has no whitespace or non-ASCII characters. Otherwise `POST /shorten` returns 422 `{\"error\":\"invalid url\"}`.\n- Codes are sequential decimal strings: the first new URL gets `\"1\"`, the next `\"2\"`, and so on.\n- The same URL always gets the same code. The first creation returns **201**; repeating it returns **200** with the same code.\n- `GET /{code}` returns **307** with a `Location` header pointing at the URL, and increments the link's hit counter.\n- `GET /stats/{code}` returns the link and its hit count.\n\n**Routes**\n\n| Method | Path | Result |\n|---|---|---|\n| POST | `/shorten` | 201 (new) or 200 (existing) `{\"code\":\"1\",\"url\":\"...\"}`; 422 invalid url |\n| GET | `/{code}` | 307 + `Location`; 404 `{\"error\":\"not found\"}` |\n| GET | `/stats/{code}` | 200 `{\"code\",\"url\",\"hits\"}`; 404 if unknown |\n\n**Examples**\n\n```\nPOST /shorten {\"url\":\"https://example.com/a\"} -> 201 {\"code\":\"1\",\"url\":\"https://example.com/a\"}\nPOST /shorten {\"url\":\"https://example.com/a\"} -> 200 {\"code\":\"1\",\"url\":\"https://example.com/a\"}\nPOST /shorten {\"url\":\"ftp://x\"}               -> 422 {\"error\":\"invalid url\"}\nGET  /1                                        -> 307  Location: https://example.com/a\nGET  /stats/1                                  -> 200 {\"code\":\"1\",\"url\":\"https://example.com/a\",\"hits\":1}\nGET  /999                                      -> 404\n```\n\n`app()` is `pub fn app() -> Router`.",
+  "notes": "### Path parameters\n`Path(code): Path<String>` pulls a `{code}` segment out of the URL. Axum 0.8 uses `{name}` syntax. Static segments such as `/shorten` take priority over captures, so `POST /shorten` never reaches the `/{code}` route.\n\n```rust\nasync fn show(Path(id): Path<u64>) -> String { id.to_string() }\n```\n\n### Redirects\n`Redirect::temporary(url)` returns 307, which keeps the request method. `Redirect::permanent` returns 308. Use 307 when the target or the counter must be hit every time. Redirect panics on values that are not valid header bytes, so validate the URL before you store it.\n\n### Shared mutable state\nPut the store in `Arc<Mutex<..>>` inside a `Clone` state struct, and pass it with `.with_state(...)`. Lock it for the whole read-modify-write in each handler, so two requests cannot race on the counter.",
+  "hints": [
+    "Validate the URL with `starts_with` and `bytes().all(|b| b.is_ascii_graphic())` before taking the lock.",
+    "Check `codes_by_url` first. If the URL is already known, return 200 with the stored code.",
+    "For the redirect, `get_mut(&code)`, bump `hits`, then return `Redirect::temporary(&link.url).into_response()`."
+  ]
+}

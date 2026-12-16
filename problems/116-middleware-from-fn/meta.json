@@ -1,0 +1,19 @@
+{
+  "id": 116,
+  "slug": "middleware-from-fn",
+  "title": "Middleware with from_fn",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "from_fn middleware",
+    "Next",
+    "route_layer"
+  ],
+  "description": "Write middleware with `axum::middleware::from_fn`: a request-id/timing layer applied to every response, and an API-key guard applied to one route only.\n\n**Global layer** (applies to every response, including 401s and 404s):\n\n- If the request has `x-request-id`, echo it back. Otherwise generate `req-<n>` (any increasing number).\n- Add `x-response-time: <n>ms` (elapsed milliseconds, as an integer followed by `ms`).\n\n**Guard** (only on `/secret`): requires header `x-api-key: letmein`. Otherwise the response is 401 with the plain text body `unauthorized`, and the handler does not run.\n\n**Routes**\n\n| Method | Path | Result |\n|---|---|---|\n| GET | `/public` | 200 `public` (no key needed) |\n| GET | `/secret` | 200 `top secret` with the right key, otherwise 401 `unauthorized` |\n| any | unknown | 404 |\n\n**Examples**\n\n```\nGET /public                         -> 200 \"public\"       + x-request-id: req-N, x-response-time: Xms\nGET /public  x-request-id: abc-123  -> 200 \"public\"       + x-request-id: abc-123\nGET /secret                         -> 401 \"unauthorized\"\nGET /secret  x-api-key: letmein     -> 200 \"top secret\"\nGET /nope                           -> 404\n```\n\n`app()` is `pub fn app() -> Router`.",
+  "notes": "### from_fn\n`middleware::from_fn(f)` turns an `async fn(Request, Next) -> Response` into a layer. Call `next.run(req).await` to pass the request on, or return early to short-circuit.\n\n```rust\nasync fn log(req: Request, next: Next) -> Response {\n    next.run(req).await\n}\n```\n\n### Next\n`Next` is the rest of the stack. You can inspect or change the request before `run`, and change the response after it. Mutating `res.headers_mut()` after `run` is how you add response headers.\n\n### route_layer vs layer\n`.layer(...)` wraps every route and the fallback. `.route_layer(...)` wraps only the routes added before it, so unmatched paths still return a plain 404. Use `route_layer` for per-route auth guards.",
+  "hints": [
+    "Write `async fn add_headers(req: Request, next: Next) -> Response`, then `let mut res = next.run(req).await;` and insert headers.",
+    "Read the incoming id with `req.headers().get(\"x-request-id\").cloned()` before you move `req` into `next.run`.",
+    "Attach the guard with `.route_layer(middleware::from_fn(require_key))` placed after `/secret` and before `/public`."
+  ]
+}

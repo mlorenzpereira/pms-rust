@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from runner import run_tests, load_problems  # noqa: E402
 
-PUBLIC = ("id", "slug", "title", "difficulty", "concepts", "description", "notes", "hints", "starter", "tests")
+PUBLIC = ("id", "slug", "title", "track", "difficulty", "concepts", "description", "notes", "hints", "starter", "tests")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         p = self.problem(int(body.get("id", 0)))
         if not p:
             return self.send(404, '{"error":"not found"}')
-        result = run_tests(body.get("code", ""), p["tests"], sandbox="web")
+        result = run_tests(body.get("code", ""), p["tests"], sandbox="web", track=p["track"])
         self.send(200, json.dumps(result))
 
 

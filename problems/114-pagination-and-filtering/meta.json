@@ -1,0 +1,19 @@
+{
+  "id": 114,
+  "slug": "pagination-and-filtering",
+  "title": "Pagination and Filtering",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "Query defaults",
+    "filter + sort + paginate",
+    "response meta"
+  ],
+  "description": "Serve a filtered, sorted, paged product list from shared state.\n\nImplement `pub fn app() -> Router` with `GET /products`. The app is seeded with 8 products (ids 1 to 8, in id order). The starter defines `Product`, `Page<T>`, `AppState` and `ListQuery`.\n\nQuery parameters:\n\n- `page` (default `1`): must be at least 1, otherwise 400.\n- `per_page` (default `5`): must be at least 1, otherwise 400. Values above `20` are capped to `20`.\n- `q`: case-insensitive substring match on `name`.\n- `category`: exact match on `category`.\n- `sort`: `name`, `-name`, `price` or `-price`. Omitted means id order. Any other value is 400.\n\nFiltering and sorting happen before paging. `total` is the count after filtering and before paging. A page past the end returns an empty `items` array.\n\nResponse: `{\"page\", \"per_page\", \"total\", \"items\": [...]}`.\n\n**Examples**\n\n```\nGET /products                              -> page 1, per_page 5, total 8, ids 1..5\nGET /products?page=2                       -> ids 6,7,8\nGET /products?category=office              -> total 3, ids 4,5,8\nGET /products?q=LAMP                       -> total 1, id 3\nGET /products?sort=-price&per_page=3       -> ids 7,6,1\nGET /products?per_page=100                 -> per_page 20\nGET /products?sort=color                   -> 400\n```",
+  "notes": "### Query defaults\n`Query<T>` deserializes the query string into a struct. Use `#[serde(default = \"fn\")]` to supply a value when a parameter is absent, and `Option<T>` for parameters that may be missing entirely.\n\n```rust\n#[derive(Deserialize)]\nstruct Q { #[serde(default = \"one\")] page: u32, q: Option<String> }\n```\n\n### filter + sort + paginate\nApply filters first, then sort, then slice the page. Computing `total` before slicing keeps the metadata accurate for every page. Use `skip` and `take` on an iterator, or slicing on a `Vec`.\n\n```rust\nlet page_items: Vec<_> = items.into_iter().skip(start).take(size).collect();\n```\n\n### response meta\nWrap the list in a struct that carries pagination metadata, so clients know the page size and total without a second request. A generic `Page<T>` with `#[derive(Serialize)]` works for any item type.",
+  "hints": [
+    "Declare `State(state): State<AppState>` and `Query(params): Query<ListQuery>` on the handler.",
+    "Filter with `.iter().filter(...).cloned().collect::<Vec<Product>>()`. Lowercase both sides for `q`.",
+    "Sort with `sort_by`/`sort_by_key` on `params.sort.as_deref()`, then `skip((page - 1) * per_page).take(per_page)`."
+  ]
+}

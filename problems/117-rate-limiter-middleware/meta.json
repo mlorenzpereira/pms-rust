@@ -1,0 +1,19 @@
+{
+  "id": 117,
+  "slug": "rate-limiter-middleware",
+  "title": "Rate Limiter Middleware",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "from_fn_with_state",
+    "Arc<Mutex<HashMap>>",
+    "429 + Retry-After"
+  ],
+  "description": "Build a per-API-key fixed-window rate limiter as middleware. `app(limit: u32)` sets how many requests each key may make in one window.\n\nThe window length is the `WINDOW` constant (60 seconds). Each key has its own counter `(count, window_start)` in a shared `Arc<Mutex<HashMap>>`.\n\n**Routes**\n\n| Method | Path | Limited? | Result |\n|---|---|---|---|\n| GET | `/data` | yes (needs `x-api-key`) | 200 `{\"ok\":true}` |\n| GET | `/health` | no | 200 `up` |\n\n**Rules for `/data`**\n\n- No `x-api-key` header -> 401 `{\"error\":\"missing api key\"}`\n- Within the limit -> the handler runs; the response has `x-ratelimit-remaining: <left>`\n- Over the limit -> 429 `{\"error\":\"rate limit exceeded\",\"retry_after\":N}` plus a `Retry-After: N` header, where `N` is the whole seconds until the window resets (at least 1)\n\n**Examples** (`app(2)`)\n\n```\nGET /data  x-api-key: alice  -> 200 {\"ok\":true}  x-ratelimit-remaining: 1\nGET /data  x-api-key: alice  -> 200 {\"ok\":true}  x-ratelimit-remaining: 0\nGET /data  x-api-key: alice  -> 429 {\"error\":\"rate limit exceeded\",\"retry_after\":60}  Retry-After: 60\nGET /data  x-api-key: bob    -> 200 (separate budget)\nGET /data                    -> 401 {\"error\":\"missing api key\"}\nGET /health                  -> 200 up   (never limited)\n```\n\n`app` is `pub fn app(limit: u32) -> Router`. Tests call it with small limits; `app(0)` blocks every request.",
+  "notes": "### Shared state in middleware\n`middleware::from_fn_with_state(state, f)` gives `f` a `State<S>` argument, just like handlers. The state must be `Clone`; wrap the shared data in `Arc` so every clone sees the same counters.\n\n```rust\nasync fn mw(State(s): State<Limiter>, req: Request, next: Next) -> Response { ... }\n```\n\n### Locks and await\nHold a `std::sync::Mutex` only for the quick counter update, then drop the guard before `next.run(req).await`. Holding a std guard across an `.await` blocks other tasks and makes the future non-`Send`.\n\n### Fixed window\nStore `(count, window_start)`. When `now - window_start >= WINDOW`, reset to `(0, now)`. The `Retry-After` value is the time left in the window, rounded up.",
+  "hints": [
+    "Read `x-api-key` first; if it is missing, return 401 before touching the map.",
+    "Use `buckets.entry(key).or_insert((0, now))` and reset the entry when the window has passed.",
+    "Return `(StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, secs.to_string())], Json(...)).into_response()` when `count >= limit`."
+  ]
+}

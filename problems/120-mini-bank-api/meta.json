@@ -1,0 +1,19 @@
+{
+  "id": 120,
+  "slug": "mini-bank-api",
+  "title": "Mini Bank API",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "RwLock state",
+    "AppError IntoResponse",
+    "idempotent transfers"
+  ],
+  "description": "Capstone: a small bank with accounts and atomic transfers. All state lives in `Arc<RwLock<Bank>>`.\n\n**Accounts**\n\n- `POST /accounts` with `{\"id\",\"owner\",\"balance\"}` -> 201 with the account. Empty `id` or `owner`, or `balance < 0` -> 422. An existing `id` -> 409.\n- `GET /accounts/{id}` -> 200 account, or 404.\n\n**Transfers** `POST /transfers` with `{\"transfer_id\",\"from\",\"to\",\"amount\"}`:\n\n1. Validation first: `transfer_id` non-empty, `amount > 0`, `from != to`. Failure -> 422.\n2. If `transfer_id` was already used with the **same** `from`, `to`, `amount`, return **200** with the stored result. Money does not move again.\n3. If `transfer_id` was used with **different** details -> 409.\n4. Unknown `from` or `to` account -> 404. Insufficient funds -> 409.\n5. Otherwise move the money and return **201** with `{\"transfer_id\",\"from\",\"to\",\"amount\",\"from_balance\",\"to_balance\"}`.\n\nSteps 4 and 5 happen under one write lock, so a failed transfer changes nothing.\n\n**Errors** are JSON: `{\"error\":\"<message>\"}`.\n\n**Examples**\n\n```\nPOST /accounts {\"id\":\"acc1\",\"owner\":\"Ann\",\"balance\":100}  -> 201\nPOST /accounts {\"id\":\"acc1\",\"owner\":\"Bob\",\"balance\":5}    -> 409\nPOST /transfers {\"transfer_id\":\"t1\",\"from\":\"acc1\",\"to\":\"acc2\",\"amount\":30} -> 201 {... \"from_balance\":70,\"to_balance\":80}\nPOST /transfers (same body again)                         -> 200 (same body, no double spend)\nPOST /transfers {\"transfer_id\":\"t1\",...,\"amount\":31}      -> 409\nPOST /transfers {\"transfer_id\":\"t2\",...,\"amount\":500}     -> 409 insufficient funds\nGET  /accounts/ghost                                      -> 404\n```\n\n`app()` is `pub fn app() -> Router`.",
+  "notes": "### Shared state with RwLock\n`Arc<RwLock<T>>` allows many concurrent readers or one writer. Use `read()` for GET handlers and `write()` for anything that mutates. Keep the guard in a short block and never hold it across `.await`.\n\n### One error type\nMake an enum such as `AppError` and implement `IntoResponse` once. Each variant maps to a status and a JSON body. Handlers can then return `Result<T, AppError>` and use `?` freely.\n\n```rust\nimpl IntoResponse for AppError { fn into_response(self) -> Response { ... } }\n```\n\n### Atomic multi-step updates\nCheck every precondition first, then mutate. Doing all of it under one write lock means no other request can interleave, so you never debit one account without crediting the other.\n\n### Idempotency keys\nStore each completed operation under a client-supplied key. A retry with the same key and payload returns the stored result. The same key with a different payload is a client bug, so return 409.",
+  "hints": [
+    "Write `impl IntoResponse for AppError` once, mapping NotFound -> 404, Conflict -> 409, Validation -> 422.",
+    "In `transfer`, take `shared.write()` once, then check `bank.transfers.get(&req.transfer_id)` before anything else changes.",
+    "Look up both balances with `ok_or_else(|| AppError::NotFound(...))?`, check funds, then update both accounts with `get_mut`."
+  ]
+}

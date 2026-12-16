@@ -1,0 +1,19 @@
+{
+  "id": 119,
+  "slug": "background-jobs",
+  "title": "Background Jobs",
+  "track": "axum",
+  "difficulty": "hard",
+  "concepts": [
+    "tokio::spawn",
+    "mpsc channel",
+    "202 Accepted"
+  ],
+  "description": "Accept jobs over HTTP, queue them to a background worker task, and let clients poll for the result.\n\n`app()` must be called inside a Tokio runtime, because it spawns the worker. The tests do this inside `#[tokio::test]`.\n\n**Job kinds** (`POST /jobs` body):\n\n- `{\"kind\":\"sum\",\"n\":10}` -> result is `1 + 2 + ... + n` (here `55`). `n` is required and must be `<= 1000000`.\n- `{\"kind\":\"reverse\",\"text\":\"abc\"}` -> result is the reversed string (`\"cba\"`). `text` is required.\n\nAny other kind is invalid.\n\n**Routes**\n\n| Method | Path | Result |\n|---|---|---|\n| POST | `/jobs` | 202 `{\"id\":1,\"status\":\"pending\"}` (ids start at 1 and increase); 422 `{\"error\":...}` for an invalid job |\n| GET | `/jobs/{id}` | 200 `{\"id\":..,\"status\":\"pending\"}` or `{\"id\":..,\"status\":\"done\",\"result\":..}`; 404 for unknown ids |\n\n**Examples**\n\n```\nPOST /jobs {\"kind\":\"sum\",\"n\":10}          -> 202 {\"id\":1,\"status\":\"pending\"}\nGET  /jobs/1   (a moment later)           -> 200 {\"id\":1,\"status\":\"done\",\"result\":55}\nPOST /jobs {\"kind\":\"reverse\",\"text\":\"abc\"} -> 202 {\"id\":2,\"status\":\"pending\"}\nPOST /jobs {\"kind\":\"nope\"}                -> 422 {\"error\":\"unknown kind: nope\"}\nGET  /jobs/99                             -> 404\n```\n\n`app()` is `pub fn app() -> Router`.",
+  "notes": "### Spawning a worker\n`tokio::spawn(future)` runs a task on the runtime in the background. The handler does not wait for it. The worker loops on the receiving end of a channel and records results.\n\n```rust\ntokio::spawn(async move {\n    while let Some(msg) = rx.recv().await { /* handle msg */ }\n});\n```\n\n### mpsc channels\n`mpsc::channel(cap)` gives a bounded `Sender`/`Receiver` pair. The `Sender` is `Clone` and can live in router state. When every sender is dropped, `recv()` returns `None` and the worker exits.\n\n### 202 Accepted\n`202` means \"queued, not finished\". The response body includes an id to poll. Shared job records go in `Arc<Mutex<HashMap<..>>>`. The handler marks the job pending before it sends, so a poll never misses it.",
+  "hints": [
+    "Create the channel in `app()`, then `tokio::spawn(worker(rx, jobs.clone()))`.",
+    "Allocate the id with `next_id.fetch_add(1, Ordering::SeqCst) + 1`, insert `Pending`, then `tx.send((id, req)).await`.",
+    "The worker runs `while let Some((id, req)) = rx.recv().await` and stores `JobState::Done(result)`."
+  ]
+}

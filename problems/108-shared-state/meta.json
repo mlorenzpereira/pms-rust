@@ -1,0 +1,19 @@
+{
+  "id": 108,
+  "slug": "shared-state",
+  "title": "Shared State",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "State<T>",
+    "Router::with_state",
+    "Arc<AtomicU64>"
+  ],
+  "description": "Share a counter between requests with axum state.\n\nImplement `pub fn app() -> Router`. The router holds one `AppState` (already defined in the starter) with an `Arc<AtomicU64>` counter that starts at `0`.\n\n- `POST /visit` increments the counter and returns the new value as text.\n- `GET /count` returns the current value as text (it does not change the counter).\n- Each call to `app()` creates an independent counter.\n\nThe tests clone the router (`router.clone().oneshot(...)`) to send several requests to the same state.\n\n**Examples**\n\n```\nPOST /visit  -> 200 \"1\"\nPOST /visit  -> 200 \"2\"\nGET  /count  -> 200 \"2\"\nGET  /visit  -> 405\n```",
+  "notes": "### State<T>\nHandlers receive shared application data through the `State<T>` extractor. `T` must be `Clone`, because axum clones it for every request. Wrap mutable data in an `Arc` so all clones point at the same value.\n\n```rust\nasync fn handler(State(state): State<AppState>) -> String { String::new() }\n```\n\n### Router::with_state\n`Router::new().route(...)` produces a `Router<AppState>`. Calling `.with_state(state)` supplies the value and turns it into a `Router<()>` that can be served or tested directly.\n\n### Arc<AtomicU64>\nAn `AtomicU64` can be updated through `&self`, so it works behind a shared `Arc` without a lock. `fetch_add` returns the previous value, and `load` reads the current one.\n\n```rust\nlet previous = counter.fetch_add(1, Ordering::SeqCst);\n```",
+  "hints": [
+    "Store `Arc<AtomicU64>` in `AppState` and create it once inside `app()`.",
+    "Use `State(state): State<AppState>` as the handler argument, then `state.visits.fetch_add(1, Ordering::SeqCst) + 1`.",
+    "Register `/visit` with `post(...)` and `/count` with `get(...)`, then call `.with_state(state)`."
+  ]
+}

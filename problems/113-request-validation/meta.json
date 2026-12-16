@@ -1,0 +1,19 @@
+{
+  "id": 113,
+  "slug": "request-validation",
+  "title": "Request Validation",
+  "track": "axum",
+  "difficulty": "medium",
+  "concepts": [
+    "JsonRejection",
+    "Result<Json<T>, JsonRejection>",
+    "field error maps"
+  ],
+  "description": "Validate a signup payload and return field-level errors.\n\nImplement `pub fn app() -> Router` with `POST /signup`. The body is JSON `{\"username\", \"email\", \"password\"}`.\n\nRules (all checked; every failing field is reported):\n\n- `username`: 3 to 20 characters, ASCII letters, digits or `_` only.\n- `email`: a non-empty local part, one `@`, no spaces, and a domain with at least one `.` whose parts are non-empty.\n- `password`: at least 8 characters.\n\nResponses:\n\n- valid: `201` with `{\"username\",\"email\"}`. Never echo the password.\n- invalid fields: `422` with `{\"errors\": {\"<field>\": [\"message\", ...]}}`. Only fields that fail appear.\n- body that cannot be parsed or is missing a field: `422` with `{\"errors\": {\"body\": [\"<reason>\"]}}`.\n\n**Examples**\n\n```\nPOST /signup {\"username\":\"ada_99\",\"email\":\"ada@example.com\",\"password\":\"longenough\"}\n  -> 201 {\"username\":\"ada_99\",\"email\":\"ada@example.com\"}\nPOST /signup {\"username\":\"ab\",\"email\":\"ada@example.com\",\"password\":\"longenough\"}\n  -> 422 {\"errors\":{\"username\":[\"must be 3-20 letters, digits or underscores\"]}}\nPOST /signup {\"username\":\"ada\"}   -> 422 {\"errors\":{\"body\":[\"...\"]}}\n```",
+  "notes": "### JsonRejection\nThe `Json<T>` extractor fails when the body is malformed, has the wrong content type, or does not match `T`. Its error type is `JsonRejection`, which describes the failure. Taking the rejection yourself, instead of letting axum respond, lets you choose the status code and body.\n\n```rust\nasync fn h(payload: Result<Json<Input>, JsonRejection>) { }\n```\n\n### Result<Json<T>, JsonRejection>\nAxum implements `FromRequest` for `Result<T, T::Rejection>`, so the handler always runs. Match on `Ok(Json(input))` for the happy path and on `Err(rejection)` to build your own error. `rejection.body_text()` gives a human-readable reason.\n\n### field error maps\nCollect all validation problems before responding, instead of stopping at the first one. A `BTreeMap<&str, Vec<String>>` keyed by field name serializes directly into the `errors` object and keeps the output order stable.",
+  "hints": [
+    "Take `payload: Result<Json<SignupInput>, JsonRejection>` and `match` it. On `Err`, return 422 with `errors.body`.",
+    "Build a `BTreeMap<&str, Vec<String>>` with `entry(field).or_default().push(msg)` for each rule.",
+    "If the map is empty return 201, otherwise return 422 with `serde_json::json!({ 'errors': errors })`."
+  ]
+}

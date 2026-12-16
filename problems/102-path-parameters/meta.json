@@ -1,0 +1,20 @@
+{
+  "id": 102,
+  "slug": "path-parameters",
+  "title": "Path Parameters",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "Path<T> extractor",
+    "tuple paths",
+    "{id} syntax",
+    "typed parsing"
+  ],
+  "description": "Read values straight out of the URL.\n\nImplement `pub fn app() -> Router` with these routes:\n\n| Method | Path | Response |\n|---|---|---|\n| GET | `/users/{id}` | `user {id}`, where `id` is a `u32` |\n| GET | `/users/{id}/posts/{post_id}` | `user {id} post {post_id}` (both `u32`) |\n| GET | `/add/{a}/{b}` | the sum of `a` and `b` (`i64`) as text |\n\nA segment that cannot be parsed into the expected type (`abc`, or `-1` for a `u32`) must return `400 Bad Request`. Using `Path<T>` gives you that for free. A path that does not match any route (e.g. `/add/1`) is a `404`.\n\n**Examples**\n\n```\nGET /users/42         -> 200 \"user 42\"\nGET /users/7/posts/9  -> 200 \"user 7 post 9\"\nGET /add/2/40         -> 200 \"42\"\nGET /add/-5/3         -> 200 \"-2\"\nGET /users/abc        -> 400\nGET /add/1            -> 404\n```",
+  "notes": "### Path parameters\nPut `{name}` in a route to capture that segment of the URL. In axum 0.8 the syntax is braces, `{id}`; the old `:id` form is gone.\n\n```rust\n.route(\"/posts/{slug}\", get(show_post))\n```\n\n### Path<T> extractor\nA handler takes `Path<T>` to receive captured segments. Destructure it with `Path(id): Path<u32>` to get the inner value.\n\n```rust\nasync fn show(Path(name): Path<String>) -> String { format!(\"hi {name}\") }\n```\n\n### Tuple paths\nWith several captures, use a tuple: `Path((a, b)): Path<(i64, i64)>` pulls segments in order from left to right. The tuple length must match the number of `{...}` captures.\n\n### Typed parsing\naxum parses each segment into the target type. If parsing fails, the extractor rejects the request with `400 Bad Request` before your handler runs, so your code only sees valid values.\n\n```rust\nasync fn parity(Path(n): Path<u8>) -> &'static str { if n % 2 == 0 { \"even\" } else { \"odd\" } }\n```",
+  "hints": [
+    "Use `Path<u32>` for the single-value route and `Path<(i64, i64)>` for the sum route.",
+    "Routes use braces, not colons: `.route(\"/users/{id}\", get(show_user))`.",
+    "Format the response with `format!` and return a `String`."
+  ]
+}

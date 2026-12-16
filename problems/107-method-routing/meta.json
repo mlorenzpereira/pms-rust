@@ -1,0 +1,20 @@
+{
+  "id": 107,
+  "slug": "method-routing",
+  "title": "Method Routing",
+  "track": "axum",
+  "difficulty": "easy",
+  "concepts": [
+    "get().post() chaining",
+    "405 behavior",
+    "any()",
+    "Method extractor"
+  ],
+  "description": "Attach several HTTP methods to one path, and accept any method on another.\n\nImplement `pub fn app() -> Router` with these routes:\n\n| Method | Path | Response |\n|---|---|---|\n| GET | `/resource` | `200` text `list` |\n| POST | `/resource` | `201 Created` text `created` |\n| PUT | `/resource` | `200` text `replaced` |\n| DELETE | `/resource` | `204 No Content`, empty body |\n| any method | `/echo-method` | `200` text with the method name, e.g. `GET`, `PATCH` |\n\nAny other method on `/resource` (e.g. `PATCH`) returns `405 Method Not Allowed`. An unknown path returns `404`.\n\n**Examples**\n\n```\nGET    /resource      -> 200 \"list\"\nPOST   /resource      -> 201 \"created\"\nDELETE /resource      -> 204\nPATCH  /resource      -> 405\nGET    /echo-method   -> 200 \"GET\"\nPATCH  /echo-method   -> 200 \"PATCH\"\n```",
+  "notes": "### get().post() chaining\nA single `MethodRouter` can carry many handlers. Chain them onto one path: `get(list).post(create)`. Each handler answers only its own method.\n\n```rust\n.route(\"/x\", get(a).post(b))\n```\n\n### 405 behavior\nIf a path exists but the method has no handler, axum answers `405 Method Not Allowed` on its own, and sets an `Allow` header listing the valid methods. A path that matches nothing still gives `404`.\n\n### any()\n`any(handler)` accepts every method. Pair it with the `Method` extractor when the handler needs to know which method was used.\n\n### Method extractor\n`axum::http::Method` is an extractor: `async fn f(method: Method) -> String`. Its `to_string()` gives the method name.",
+  "hints": [
+    "`get(list).post(create).put(replace).delete(remove)` is one `route` call.",
+    "The `delete` handler can return `StatusCode::NO_CONTENT`.",
+    "`any(echo_method)` with `async fn echo_method(method: Method) -> String`."
+  ]
+}
