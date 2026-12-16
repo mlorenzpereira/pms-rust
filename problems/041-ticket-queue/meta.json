@@ -1,0 +1,17 @@
+{
+  "id": 41,
+  "slug": "ticket-queue",
+  "title": "Ticket Queue",
+  "difficulty": "medium",
+  "concepts": [
+    "VecDeque",
+    "push_back / pop_front",
+    "round-robin scheduling"
+  ],
+  "description": "Simulate round-robin processing of work items with a `VecDeque`.\n\n`round_robin(jobs, quantum)` takes `jobs: &[(name, work)]`, where `work` is the number of units a job needs. Each turn, the front job runs for up to `quantum` units. If it still has work left, it goes to the back of the queue. Otherwise its name is recorded as finished.\n\nReturn the names in the order they finish. Assume `quantum >= 1`.\n\n**Example** with jobs A=5, B=2, C=3 and quantum 2: the order is B, C, A.",
+  "notes": "### VecDeque\n`VecDeque` is a double-ended queue. `push_back` adds to the end, `pop_front` removes from the front, both in O(1). `Vec` is not efficient at removing the front.\n\n### Round-robin\nEach job gets a fixed time slice. A job that is not done goes to the back, so every job makes progress before any gets a second turn.",
+  "hints": [
+    "Store `(String, u32)` pairs in the queue so you can track remaining work.",
+    "If `remaining <= quantum` the job finishes this turn. Otherwise push it back with `remaining - quantum`."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 87,
+  "slug": "channel-pipeline",
+  "title": "Channel Pipeline",
+  "difficulty": "hard",
+  "concepts": [
+    "std::sync::mpsc",
+    "multiple producers",
+    "iterating a Receiver"
+  ],
+  "description": "Implement `squares_via_channel(nums: &[i64], workers: usize) -> Vec<i64>`.\n\nSplit `nums` into at most `workers` contiguous chunks. Each chunk is handled by its own thread, which sends the square of every number down a shared `mpsc` channel. The main thread collects everything from the receiver and returns the squares **sorted ascending**.\n\nIf `workers` is 0, treat it as 1. An empty input returns an empty vector.\n\n**Examples**\n\n```\nsquares_via_channel(&[1, 2, 3], 2) -> [1, 4, 9]\nsquares_via_channel(&[-3, 2], 5)   -> [4, 9]\n```",
+  "notes": "### std::sync::mpsc\n`mpsc::channel()` returns a `(Sender, Receiver)` pair. Values sent on the sender arrive in the receiver in order.\n\n```rust\nlet (tx, rx) = mpsc::channel();\ntx.send(1).unwrap();\nassert_eq!(rx.recv().unwrap(), 1);\n```\n\n### Multiple producers\n`Sender` implements `Clone`, so several threads can each hold a sender. Each thread needs its own clone; the original can be dropped once cloned.\n\n```rust\nlet tx2 = tx.clone();\n```\n\n### Iterating a Receiver\n`rx.iter()` yields values until every sender has been dropped. If any sender is still alive, the loop waits forever.\n\n```rust\nfor v in rx.iter() { println!(\"{}\", v); }\n```",
+  "hints": [
+    "`slice::chunks(n)` splits a slice into chunks; `n` must be non-zero.",
+    "`drop(tx)` before iterating the receiver, and `join` the handles afterwards."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 7,
+  "slug": "factorial",
+  "title": "Factorial",
+  "difficulty": "easy",
+  "concepts": [
+    "for loops and ranges",
+    "u64",
+    "checked_mul and Option"
+  ],
+  "description": "Write `factorial(n: u32) -> Option<u64>` that returns `n!` as `Some(value)`. Return `None` when the result does not fit in a `u64`.\n\n`factorial(0)` is `1`.\n\n**Examples**\n```\nfactorial(0)  -> Some(1)\nfactorial(5)  -> Some(120)\nfactorial(21) -> None\n```",
+  "notes": "### Loops and ranges\n`for k in 1..=n` loops over the inclusive range. You can also fold the range into one value.\n\n```rust\nlet mut total = 0;\nfor k in 1..=4 {\n    total += k;\n} // 10\n```\n\n### Checked arithmetic\nPlain `*` on `u64` panics in debug builds when it overflows. `checked_mul` returns `None` on overflow instead, so you can handle it with `Option`. `try_fold` runs a fallible accumulation and stops at the first `None`.\n\n```rust\nlet a: u8 = 200;\nassert_eq!(a.checked_add(100), None);\n```\n\n### Note\n`20!` is the largest factorial that fits in a `u64`. `21!` overflows.\n\n```rust\nlet max_u64 = u64::MAX; // 18446744073709551615\n```",
+  "hints": [
+    "`checked_mul` returns `Option<u64>`.",
+    "`(1..=n as u64).try_fold(1u64, |acc, k| acc.checked_mul(k))` does the whole job."
+  ]
+}

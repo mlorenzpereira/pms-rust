@@ -1,0 +1,18 @@
+{
+  "id": 79,
+  "slug": "expression-evaluator",
+  "title": "Expression Evaluator",
+  "difficulty": "hard",
+  "concepts": [
+    "tokenizer with enum",
+    "recursive descent parsing",
+    "operator precedence"
+  ],
+  "description": "Evaluate an arithmetic expression given as a string and return the integer result.\n\nSupported:\n- Integers (`i64`), e.g. `42`\n- Binary `+ - * /` with normal precedence (`*` and `/` bind tighter than `+` and `-`), left-associative\n- Parentheses `( )`\n- Unary minus, e.g. `-(3)` or `2*-3`\n- Spaces and tabs anywhere between tokens\n\n`/` truncates toward zero, like Rust's integer division.\n\nErrors (return `Err` with a message):\n- Division by zero: `\"division by zero\"`\n- Integer overflow or a number too large for `i64`: `\"integer overflow\"`\n- Any other character, unbalanced parentheses, a missing operand, trailing tokens, or empty input.\n\n```rust\npub fn eval(input: &str) -> Result<i64, String>\n```\n\n**Examples**\n\n```\neval(\"2*(3+4)\")   => Ok(14)\neval(\"10 - 2 - 3\") => Ok(5)\neval(\"-(4-6)*3\")  => Ok(6)\neval(\"7/0\")       => Err(\"division by zero\")\neval(\"(1\")        => Err(...)\n```",
+  "notes": "### Tokenizer with enum\nFirst turn the input into a list of tokens. Model each token kind as a variant of an enum, with numbers carrying their value. The tokenizer walks the characters with `peekable()` and skips whitespace.\n\n```rust\n#[derive(Debug, Clone, PartialEq)]\nenum Token { Num(i64), Plus, LParen }\n```\n\n### Recursive descent parsing\nWrite one function per precedence level. `expr` handles `+` and `-` by calling `term`; `term` handles `*` and `/` by calling `factor`; `factor` handles numbers, parentheses and unary minus. Because the lowest-precedence function calls the higher ones, precedence comes out right without any tables.\n\n```rust\nfn factor(&mut self) -> Result<i64, String> { /* number, '(' expr ')', or '-' factor */ }\n```\n\n### Operator precedence\nLoops inside each level (`while the next token is '*' or '/'`) make operators left-associative: `10 - 2 - 3` is `(10 - 2) - 3`. Keep the peeked token in a local (`.cloned()`) before matching, so you can call `advance()` inside the arm without fighting the borrow checker.",
+  "hints": [
+    "Tokenize first: produce Vec<Token>, returning Err on any unknown character.",
+    "Create a Parser struct holding the tokens and a position; implement expr, term and factor as methods that each return Result<i64, String>.",
+    "Use checked_add, checked_sub, checked_mul and checked_div so overflow becomes an Err instead of a panic, and check for a zero divisor before dividing."
+  ]
+}

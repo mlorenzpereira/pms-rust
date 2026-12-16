@@ -1,0 +1,16 @@
+{
+  "id": 93,
+  "slug": "longest-increasing-subsequence",
+  "title": "Longest Increasing Subsequence",
+  "difficulty": "hard",
+  "concepts": [
+    "patience sorting",
+    "partition_point"
+  ],
+  "description": "Implement `lis_length(nums: &[i32]) -> usize`, the length of the longest strictly increasing subsequence. Subsequence elements need not be adjacent, but must keep their original order.\n\nAim for O(n log n).\n\n**Examples**\n\n```\nlis_length(&[10, 9, 2, 5, 3, 7, 101, 18]) -> 4   // 2, 3, 7, 18\nlis_length(&[2, 2, 2])                    -> 1\nlis_length(&[])                            -> 0\n```",
+  "notes": "### Patience sorting\nKeep `tails[k]`, the smallest possible last value of an increasing run of length `k+1`. This array stays sorted, so each new value can be placed by binary search.\n\n```rust\nlet tails = vec![2, 5, 7];\n```\n\n### partition_point\n`slice.partition_point(pred)` returns the index where a sorted slice switches from matching `pred` to not matching it. With `|&t| t < x` it gives the first position where `t >= x`.\n\n```rust\nlet v = [1, 3, 5];\nassert_eq!(v.partition_point(|&t| t < 4), 2);\n```",
+  "hints": [
+    "`tails.partition_point(|&t| t < x)` returns the index of the first tail that is `>= x`.",
+    "The answer is `tails.len()`, not the last tail value."
+  ]
+}

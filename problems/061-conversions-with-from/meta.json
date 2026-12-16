@@ -1,0 +1,17 @@
+{
+  "id": 61,
+  "slug": "conversions-with-from",
+  "title": "Conversions with From",
+  "difficulty": "medium",
+  "concepts": [
+    "From and Into traits",
+    "newtype pattern",
+    "tuple and integer conversions"
+  ],
+  "description": "Implement conversions between these types:\n\n- `pub struct Celsius(pub f64)` and `pub struct Fahrenheit(pub f64)`. Implement `From<Celsius> for Fahrenheit` and `From<Fahrenheit> for Celsius`. Use `F = C * 9/5 + 32`.\n- `pub struct Rgb { pub r: u8, pub g: u8, pub b: u8 }`. Implement `From<(u8, u8, u8)> for Rgb` (red, green, blue order).\n- Implement `From<u32> for Rgb`, reading the value as `0xRRGGBB`. Only the low 24 bits matter; take `r` from bits 16 to 23, `g` from 8 to 15, and `b` from 0 to 7.\n\nAll of these types derive `Debug`, `Clone`, `Copy` and `PartialEq`. `Rgb` also derives `Eq`.\n\n**Examples**\n\n```\nlet f: Fahrenheit = Celsius(100.0).into();   // Fahrenheit(212.0)\nlet c = Celsius::from(Fahrenheit(32.0));    // Celsius(0.0)\nRgb::from(0x102030)                          // Rgb { r: 16, g: 32, b: 48 }\n```",
+  "notes": "### From and Into\nImplementing `From<A> for B` gives you `B::from(a)` and, through a blanket impl, `a.into()`. Implement `From`, not `Into`. Callers can use either form.\n\n```rust\nstruct Meters(f64);\nimpl From<f64> for Meters {\n    fn from(v: f64) -> Self { Meters(v) }\n}\nlet m: Meters = 2.5.into();\n```\n\n### Newtypes\n`struct Celsius(pub f64)` wraps a primitive so the type system keeps units apart. Passing a `Fahrenheit` where a `Celsius` is expected is a compile error.\n\n```rust\nstruct UserId(u64);\n// UserId(1) and a plain u64 are different types\n```\n\n### Bit manipulation\n`(v >> 16) as u8` shifts the bits down, and `as u8` keeps only the low 8 bits. The mask is implicit in the cast.\n\n```rust\nlet v: u32 = 0xAABBCC;\nlet top = (v >> 16) as u8; // 0xAA\n```",
+  "hints": [
+    "Use `c.0 * 9.0 / 5.0 + 32.0` for Celsius to Fahrenheit, and the inverse for the other direction.",
+    "For the u32 conversion, `(v >> 8) as u8` gives the green channel."
+  ]
+}

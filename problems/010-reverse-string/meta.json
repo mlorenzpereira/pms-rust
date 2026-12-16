@@ -1,0 +1,17 @@
+{
+  "id": 10,
+  "slug": "reverse-string",
+  "title": "Reverse a String",
+  "difficulty": "easy",
+  "concepts": [
+    "chars().rev()",
+    "collect into String",
+    "Unicode"
+  ],
+  "description": "Write `reverse(s: &str) -> String` that returns the characters of `s` in reverse order.\n\nReverse by character, not by byte, so accented characters stay intact.\n\n**Examples**\n```\nreverse(\"hello\") -> \"olleh\"\nreverse(\"\")      -> \"\"\nreverse(\"héllo\") -> \"olléh\"\n```",
+  "notes": "### Bytes vs characters\n`&str` is UTF-8. A character such as `é` takes two bytes. Reversing bytes would corrupt it, so iterate with `chars()`.\n\n```rust\nlet s = \"é\";\nassert_eq!(s.len(), 2);\nassert_eq!(s.chars().count(), 1);\n```\n\n### `rev` and `collect`\n`rev()` reverses a double-ended iterator. `collect()` can build a `String` from an iterator of `char`s because `String` implements `FromIterator<char>`.\n\n```rust\nlet v: Vec<i32> = (1..=3).rev().collect(); // [3, 2, 1]\n```",
+  "hints": [
+    "`s.chars().rev().collect()` is the whole function.",
+    "The target type is `String`, which is your return type."
+  ]
+}

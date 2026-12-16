@@ -1,0 +1,17 @@
+{
+  "id": 6,
+  "slug": "fizzbuzz",
+  "title": "FizzBuzz",
+  "difficulty": "easy",
+  "concepts": [
+    "match on tuples",
+    "String building",
+    "collecting into Vec"
+  ],
+  "description": "Write two functions for `n >= 1`:\n\n- `fizzbuzz(n: u32) -> String` returns `\"FizzBuzz\"` if `n` is divisible by both 3 and 5, `\"Fizz\"` if divisible by 3, `\"Buzz\"` if divisible by 5, and otherwise the number itself as a string.\n- `fizzbuzz_list(n: u32) -> Vec<String>` returns the `fizzbuzz` results for `1..=n`. It returns an empty `Vec` when `n` is `0`.\n\n**Examples**\n```\nfizzbuzz(3)    -> \"Fizz\"\nfizzbuzz(7)    -> \"7\"\nfizzbuzz_list(5) -> [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]\n```",
+  "notes": "### `match` on tuples\n`match (n % 3, n % 5)` lets you handle all four combinations in one place. The `_` pattern matches anything. Order matters: put the `(0, 0)` arm first, because `(0, _)` would also match it.\n\n```rust\nmatch (x, y) {\n    (0, 0) => \"origin\",\n    (_, 0) => \"x-axis\",\n    _ => \"elsewhere\",\n}\n```\n\n### Building `String`s\n`n.to_string()` turns a number into a `String`. `\"Fizz\".to_string()` turns a literal into an owned `String`.\n\n```rust\nlet mut s = String::new();\ns.push_str(\"ab\");\ns += \"c\"; // \"abc\"\n```\n\n### Ranges\n`1..=n` is an inclusive range. `(1..=n).map(f).collect()` builds a `Vec` from a function applied to each value.\n\n```rust\nfor i in 1..=3 {\n    print!(\"{i}\");\n} // prints 123\n```",
+  "hints": [
+    "Check `(0, 0)` first in your `match`.",
+    "`(1..=n).map(fizzbuzz).collect()` gives you the list."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": 95,
+  "slug": "sudoku-solver",
+  "title": "Sudoku Solver",
+  "difficulty": "hard",
+  "concepts": [
+    "backtracking",
+    "validating givens"
+  ],
+  "description": "Implement `solve(board: &mut [[u8; 9]; 9]) -> bool`. Empty cells are `0`; filled cells hold `1..=9`.\n\nFill the board in place and return `true` if it is solved. Return `false` (and the board may be left partly filled) if the starting board already breaks a rule, or if no solution exists.\n\nRules: each row, each column, and each 3x3 box contains every digit at most once.",
+  "notes": "### Backtracking\nFind the next empty cell, try each digit that fits, recurse, and reset the cell to `0` if the branch fails. The search returns `false` when no digit fits.\n\n```rust\nif cell == 0 { for v in 1..=9 { /* try v */ } return false; }\n```\n\n### Validating givens\nThe search only checks digits it places. Clues that already conflict must be checked up front, or the solver can report success on an invalid board.\n\n```rust\nboard[r][c] = 0; let ok = can_place(&board, r, c, v); board[r][c] = v;\n```",
+  "hints": [
+    "Write `can_place(board, r, c, v) -> bool` that scans the row, column, and box.",
+    "Return `false` from the search when no digit fits an empty cell."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 42,
+  "slug": "valid-parentheses",
+  "title": "Valid Parentheses",
+  "difficulty": "medium",
+  "concepts": [
+    "Vec<char> as a stack",
+    "match on chars",
+    "bracket pairing"
+  ],
+  "description": "Write `is_valid(s: &str) -> bool` that checks whether a string of brackets is balanced.\n\nThe brackets are `()`, `[]` and `{}`. A string is valid when every opening bracket is closed by the same type of bracket, in the correct order. The empty string is valid.\n\nAny character other than the six brackets makes the string invalid.\n\n**Examples**\n```\nis_valid(\"()\")       -> true\nis_valid(\"([]{})\")   -> true\nis_valid(\"(]\")       -> false\nis_valid(\"([)]\")     -> false\nis_valid(\"((\")       -> false\n```",
+  "notes": "### Stack-based matching\nPush every opening bracket. When you see a closing bracket, the most recent unmatched opener must be its partner. An empty stack at the end means everything matched.\n\n### match on chars\n`match c { '(' | '[' | '{' => ..., _ => ... }` handles several patterns together with `|`.",
+  "hints": [
+    "Map each closer to its opener: `')' => '('`, and so on.",
+    "`stack.pop() != Some(expected)` catches both mismatches and an empty stack."
+  ]
+}

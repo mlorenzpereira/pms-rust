@@ -1,0 +1,17 @@
+{
+  "id": 33,
+  "slug": "binary-representation",
+  "title": "Binary Representation",
+  "difficulty": "easy",
+  "concepts": [
+    "format! specifiers {:b} {:x} {:08b}",
+    "u32::from_str_radix",
+    "Option from parse"
+  ],
+  "description": "Write these four functions:\n\n- `to_binary(n: u32) -> String` — binary digits with no prefix and no padding.\n- `from_binary(s: &str) -> Option<u32>` — parses a string of `0`/`1` digits. Returns `None` for an empty string or any non-binary character.\n- `to_hex(n: u32) -> String` — lowercase hexadecimal, no prefix.\n- `byte_to_binary(b: u8) -> String` — always exactly 8 binary digits, zero-padded.\n\n**Examples**\n\n```\nto_binary(5)          -> \"101\"\nfrom_binary(\"1010\")   -> Some(10)\nfrom_binary(\"102\")    -> None\nto_hex(255)           -> \"ff\"\nbyte_to_binary(5)     -> \"00000101\"\n```",
+  "notes": "### Format specifiers\n- `{:b}` binary, `{:x}` lowercase hex, `{:X}` uppercase hex.\n- `{:08b}` means width 8, pad with `0`, binary.\n\n### Parsing with a radix\n`u32::from_str_radix(s, radix)` returns `Result<u32, ParseIntError>`. Use `.ok()` to convert it to an `Option`.",
+  "hints": [
+    "`format!(\"{:b}\", n)` is the whole body of `to_binary`.",
+    "`u32::from_str_radix(s, 2).ok()` handles both the empty and invalid cases."
+  ]
+}

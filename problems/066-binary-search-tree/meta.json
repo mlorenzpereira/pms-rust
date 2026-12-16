@@ -1,0 +1,18 @@
+{
+  "id": 66,
+  "slug": "binary-search-tree",
+  "title": "Binary Search Tree",
+  "difficulty": "medium",
+  "concepts": [
+    "Option<Box<Node>>",
+    "recursive insert and contains",
+    "in-order traversal",
+    "mutable references into a tree"
+  ],
+  "description": "Implement a binary search tree of `i32` with no duplicate values:\n\n- `Bst::new() -> Bst`: empty tree.\n- `insert(&mut self, val: i32) -> bool`: inserts the value and returns `true`. If the value is already present, returns `false` and leaves the tree unchanged.\n- `contains(&self, val: i32) -> bool`\n- `inorder(&self) -> Vec<i32>`: values in ascending order.\n- `height(&self) -> usize`: number of nodes on the longest root-to-leaf path. An empty tree has height `0`.\n\n**Examples**\n\n```\ninsert 5, 3, 8, 1, 4   ->  inorder() == [1, 3, 4, 5, 8], height() == 3\ninsert 1, 2, 3, 4, 5   ->  height() == 5\n```",
+  "notes": "### Recursive shape\nEach node owns its children through `Option<Box<Node>>`. A subtree is just another `Option<Box<Node>>`, so recursive helper functions can work on a single subtree at a time.\n\n```rust\nenum Tree { Leaf, Node(Box<Tree>, i32, Box<Tree>) }\n```\n\n### Walking with a mutable cursor\nInsert by keeping a `&mut Option<Box<Node>>` pointing at the current slot. When you reach the empty slot, write the new node into it. This avoids recursion and the need to unwrap and rewrap boxes.\n\n```rust\nlet mut slot: Option<Box<i32>> = None;\nlet cur = &mut slot;\n*cur = Some(Box::new(5));\n```\n\n### Traversal\nIn-order traversal (left, node, right) visits a BST in sorted order.\n\n```rust\nlet mut out = vec![];\nfor x in [1, 2, 3] { out.push(x * 10); } // visit order = output order\n```",
+  "hints": [
+    "`let mut cur = &mut self.root; while let Some(node) = cur { ... cur = &mut node.left; }`, then `*cur = Some(...)` once `cur` is empty.",
+    "`height` can recurse: `None => 0`, otherwise `1 + max(height(left), height(right))`."
+  ]
+}

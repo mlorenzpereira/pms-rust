@@ -1,0 +1,17 @@
+{
+  "id": 47,
+  "slug": "caesar-cipher",
+  "title": "Caesar Cipher",
+  "difficulty": "medium",
+  "concepts": [
+    "char/u8 arithmetic",
+    "is_ascii_alphabetic",
+    "modular arithmetic"
+  ],
+  "description": "Implement a Caesar cipher.\n\n- `encrypt(text: &str, shift: u8) -> String` shifts each ASCII letter forward by `shift` places, wrapping around the alphabet.\n- `decrypt(text: &str, shift: u8) -> String` undoes it.\n\nRules:\n- Upper and lower case keep their case. `'a'` shifted by 3 is `'d'`, `'Z'` shifted by 1 is `'A'`.\n- Anything that is not an ASCII letter (digits, spaces, punctuation) is left unchanged.\n- `shift` can be larger than 26. Shifts wrap modulo 26.\n\n**Examples**\n```\nencrypt(\"Hello, World!\", 3) -> \"Khoor, Zruog!\"\ndecrypt(\"Khoor, Zruog!\", 3) -> \"Hello, World!\"\n```",
+  "notes": "### Byte arithmetic\n`b'a'` is the byte value of `'a'`. For a letter, `(c as u8 - base)` gives its position 0..=25, so `(position + shift) % 26` wraps around.\n\n### Decrypting\nDecryption is encryption with the opposite shift. `(26 - shift % 26) % 26` is the inverse, and the outer `% 26` handles shift 0.",
+  "hints": [
+    "Write a private helper that does the shift, and have `encrypt` and `decrypt` call it with different amounts.",
+    "`c.is_ascii_lowercase()` chooses `b'a'` or `b'A'` as the base."
+  ]
+}

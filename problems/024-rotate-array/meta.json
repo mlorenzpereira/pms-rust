@@ -1,0 +1,18 @@
+{
+  "id": 24,
+  "slug": "rotate-array",
+  "title": "Rotate an Array",
+  "difficulty": "easy",
+  "concepts": [
+    "fixed-size arrays [T; N]",
+    "const generics",
+    "indexing",
+    "rotate_left"
+  ],
+  "description": "Write `rotate<const N: usize>(arr: [i32; N], k: usize) -> [i32; N]` that returns a copy of `arr` rotated left by `k` positions. `k` may be larger than `N`. For an empty array, return it unchanged.\n\n**Examples**\n\n```\nrotate([1, 2, 3, 4, 5], 2) -> [3, 4, 5, 1, 2]\nrotate([1, 2, 3], 4)       -> [2, 3, 1]\nrotate([1, 2, 3], 0)       -> [1, 2, 3]\n```",
+  "notes": "### Fixed-size arrays\n`[T; N]` is an array of exactly `N` elements. The length is part of the type, and arrays of `Copy` types are themselves `Copy`.\n\n### Const generics\n`fn f<const N: usize>(arr: [i32; N])` lets one function accept arrays of any length. `N` is available as a value inside the function.\n\n### Rotating\n`slice::rotate_left(k)` rotates in place. Reduce `k` modulo the length first so a large `k` still works, and guard against `N == 0` since `% 0` panics.",
+  "hints": [
+    "Start with `let mut out = arr;`. Arrays of `i32` are `Copy`, so this copies.",
+    "`out.rotate_left(k % N)` does the work, but only when `N > 0`."
+  ]
+}

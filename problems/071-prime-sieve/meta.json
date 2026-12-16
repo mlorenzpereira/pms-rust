@@ -1,0 +1,18 @@
+{
+  "id": 71,
+  "slug": "prime-sieve",
+  "title": "Prime Sieve",
+  "difficulty": "medium",
+  "concepts": [
+    "Vec<bool> as a lookup table",
+    "step_by",
+    "enumerate with filter_map"
+  ],
+  "description": "Return all prime numbers less than or equal to `n` in ascending order, using the Sieve of Eratosthenes.\n\nIf `n < 2` return an empty vector.\n\n```rust\npub fn primes_up_to(n: usize) -> Vec<usize>\n```\n\n**Examples**\n\n```\nprimes_up_to(10)  => [2, 3, 5, 7]\nprimes_up_to(1)   => []\nprimes_up_to(30)  => [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n```",
+  "notes": "### Vec<bool> as a lookup table\nA `Vec<bool>` indexed by number is a compact way to record a yes/no fact for every integer. Create it with `vec![true; n + 1]` and flip entries to `false` as you learn they are not prime.\n\n```rust\nlet mut flags = vec![true; 5];\nflags[0] = false;\n```\n\n### step_by\n`(start..=end).step_by(k)` yields `start, start+k, start+2k, ...`. The sieve uses it to visit every multiple of a prime in one loop.\n\n```rust\nlet evens: Vec<u32> = (0..=10).step_by(2).collect();\n```\n\n### enumerate with filter_map\n`enumerate()` pairs each element with its index. `filter_map` keeps only the `Some` results, so you can return the index when a flag is true and drop the rest in a single pass.\n\n```rust\nlet idx: Vec<usize> = flags.iter().enumerate()\n    .filter_map(|(i, &f)| if f { Some(i) } else { None })\n    .collect();\n```",
+  "hints": [
+    "Start by marking 0 and 1 as not prime, then loop p from 2 while p * p <= n.",
+    "If flags[p] is still true, mark p*p, p*p+p, p*p+2p, ... as false using step_by(p).",
+    "Finish by collecting the indices whose flag is true with enumerate and filter_map."
+  ]
+}

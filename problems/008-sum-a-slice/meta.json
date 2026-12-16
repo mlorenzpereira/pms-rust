@@ -1,0 +1,17 @@
+{
+  "id": 8,
+  "slug": "sum-a-slice",
+  "title": "Sum a Slice",
+  "difficulty": "easy",
+  "concepts": [
+    "slices &[T]",
+    "iter().sum()",
+    "borrowing"
+  ],
+  "description": "Write `sum(nums: &[i32]) -> i32` that returns the sum of the values in the slice. An empty slice sums to `0`.\n\n**Examples**\n```\nsum(&[1, 2, 3]) -> 6\nsum(&[])        -> 0\nsum(&[-1, 1])   -> 0\n```",
+  "notes": "### Slices\n`&[i32]` is a borrowed view of a sequence of `i32`. It works with arrays, `Vec`s, and sub-slices. The function borrows the data and does not take ownership.\n\n```rust\nfn first_two(xs: &[i32]) -> &[i32] {\n    &xs[..2]\n}\n```\n\n### `iter().sum()`\n`iter()` yields references (`&i32`). `sum()` adds them up, and the result type comes from the function's return type. For the empty case, `sum` returns `0`.\n\n```rust\nlet total: i32 = [1, 2].iter().sum(); // 3\n```",
+  "hints": [
+    "`nums.iter().sum()` is enough.",
+    "Your function signature already fixes the return type as `i32`."
+  ]
+}

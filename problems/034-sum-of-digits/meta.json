@@ -1,0 +1,18 @@
+{
+  "id": 34,
+  "slug": "sum-of-digits",
+  "title": "Sum of Digits",
+  "difficulty": "easy",
+  "concepts": [
+    "integer arithmetic",
+    "while loops",
+    "% and /",
+    "repeated reduction"
+  ],
+  "description": "Write two functions on `u64`:\n\n- `digit_sum(n: u64) -> u64` — the sum of the decimal digits of `n`. `digit_sum(0)` is `0`.\n- `digital_root(n: u64) -> u64` — repeatedly replace `n` with its digit sum until one digit remains, and return that digit. `digital_root(0)` is `0`.\n\n**Examples**\n\n```\ndigit_sum(12345)   -> 15\ndigital_root(9875) -> 2     // 29 -> 11 -> 2\ndigital_root(138)  -> 3     // 12 -> 3\n```",
+  "notes": "### Extracting digits\n`n % 10` is the last digit and `n / 10` removes it. Loop while `n > 0`.\n\n### Repeating a reduction\nA `while` loop that keeps applying a function until a condition is met is the same pattern as iterating to a fixed point.",
+  "hints": [
+    "In `digit_sum`, add `n % 10` to a running total, then set `n = n / 10`.",
+    "`digital_root` can call `digit_sum` in a loop while the value is 10 or more."
+  ]
+}

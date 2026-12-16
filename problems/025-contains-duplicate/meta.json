@@ -1,0 +1,17 @@
+{
+  "id": 25,
+  "slug": "contains-duplicate",
+  "title": "Contains Duplicate",
+  "difficulty": "easy",
+  "concepts": [
+    "HashSet",
+    "insert returns bool",
+    "early return"
+  ],
+  "description": "Write `has_duplicate(nums: &[i32]) -> bool` that returns `true` if any value appears more than once in `nums`, and `false` otherwise.\n\n**Examples**\n\n```\nhas_duplicate(&[1, 2, 3])    -> false\nhas_duplicate(&[1, 2, 3, 1]) -> true\nhas_duplicate(&[])           -> false\n```",
+  "notes": "### HashSet\n`HashSet<T>` stores unique values with fast membership tests. `insert` returns `true` if the value was newly added and `false` if it was already present, so one call both checks and records.\n\n### Early return\n`return` leaves the function immediately. Once a duplicate is found, there is no need to keep scanning.",
+  "hints": [
+    "`set.insert(x)` returns `false` when `x` was already in the set.",
+    "Iterate with `for &n in nums` to get `i32` values rather than references."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": 89,
+  "slug": "vending-machine-state-machine",
+  "title": "Vending Machine State Machine",
+  "difficulty": "hard",
+  "concepts": [
+    "enums with data",
+    "consuming self transitions"
+  ],
+  "description": "Model a vending machine as an enum `Machine` with three states: `Idle`, `Collecting { credit }`, and `Dispensing { product, change }`. Every transition consumes `self`.\n\n- `insert_coin(self, cents) -> Result<Machine, (Machine, VendError)>` — accepted coins are 5, 10, 25, 100. Other coins give `InvalidCoin`. Inserting while `Dispensing` gives `Busy`.\n- `select(self, product) -> Result<Machine, (Machine, VendError)>` — from `Idle`, `NoMoney`. From `Collecting`, if credit is below the price, `InsufficientCredit`; otherwise move to `Dispensing` with change = credit − price. From `Dispensing`, `Busy`.\n- `dispense(self) -> (Machine, Option<(Product, u32)>)` — from `Dispensing`, return to `Idle` and yield the product and change; otherwise return `(self, None)`.\n- `refund(self) -> (Machine, u32)` — from `Collecting`, return to `Idle` with the credit; otherwise `(self, 0)`.\n\nProduct prices: `Chips` 150, `Soda` 125, `Candy` 100.\n\nOn error, the machine is handed back unchanged so the caller can keep using it.",
+  "notes": "### Enums with data\nEach enum variant can carry its own fields. A state like `Collecting { credit }` holds credit only in that state, so invalid combinations cannot be written.\n\n```rust\nenum Light { Off, Dimmed { level: u8 } }\n```\n\n### Consuming self transitions\nA method taking `self` by value moves the old state into the call. The caller cannot reuse it, which makes illegal reuse a compile error. Returning the state inside an `Err` hands it back when a transition fails.\n\n```rust\nfn turn_on(self) -> Light { match self { Light::Off => Light::Dimmed { level: 1 }, other => other } }\n```",
+  "hints": [
+    "Match on `self` by value; the bindings move the data out.",
+    "`VALID_COINS.contains(&cents)` checks a coin."
+  ]
+}

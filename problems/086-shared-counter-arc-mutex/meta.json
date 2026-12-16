@@ -1,0 +1,17 @@
+{
+  "id": 86,
+  "slug": "shared-counter-arc-mutex",
+  "title": "Shared Counter with Arc<Mutex>",
+  "difficulty": "hard",
+  "concepts": [
+    "Arc",
+    "Mutex",
+    "thread::scope"
+  ],
+  "description": "Implement two functions:\n\n1. `shared_counter(threads: usize, per_thread: usize) -> usize` spawns `threads` threads; each increments a shared counter `per_thread` times and the total is returned.\n2. `count_words_concurrent(lines: &[String]) -> HashMap<String, usize>` spawns one thread per line. Each thread splits its line into words (any run of non-alphanumeric characters separates words), lowercases them, and adds them into one shared map.\n\n**Examples**\n\n```\nshared_counter(4, 1000) -> 4000\ncount_words_concurrent([\"The cat, the hat.\", \"THE end\"]) -> {the: 3, cat: 1, hat: 1, end: 1}\n```",
+  "notes": "### Arc\n`Arc<T>` is an atomically reference-counted pointer. Cloning it is cheap and gives each thread its own owner of the same allocation, so it can move into a `thread::spawn` closure.\n\n```rust\nlet a = Arc::new(5);\nlet b = Arc::clone(&a);\n```\n\n### Mutex\n`Mutex<T>` gives exclusive access to its contents. `lock()` returns a guard that releases the lock when dropped, so keep critical sections short.\n\n```rust\nlet m = Mutex::new(0);\n*m.lock().unwrap() += 1;\n```\n\n### thread::scope\n`thread::scope` lets spawned threads borrow local data. All threads are joined before the scope returns, so borrows cannot outlive their owners.\n\n```rust\nthread::scope(|s| { s.spawn(|| println!(\"hi\")); });\n```",
+  "hints": [
+    "Clone the `Arc` (cheap pointer copy) before moving it into each thread.",
+    "Hold the lock only for the duration of one update; `Arc::try_unwrap(..).unwrap().into_inner()` recovers the map at the end."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 90,
+  "slug": "builder-pattern",
+  "title": "Builder Pattern",
+  "difficulty": "hard",
+  "concepts": [
+    "builder methods taking self",
+    "Option fields",
+    "validation with Result"
+  ],
+  "description": "Implement a request builder for `HttpRequest`.\n\n`RequestBuilder` methods take `self` and return `Self` so calls chain:\n\n- `new() -> RequestBuilder`\n- `method(self, m: &str)`, `url(self, u: &str)`, `header(self, key: &str, value: &str)`, `body(self, b: &str)`, `timeout(self, secs: u32)`\n- `build(self) -> Result<HttpRequest, String>`\n\nDefaults and rules in `build`:\n- `url` is required and must start with `http://` or `https://`.\n- `method` defaults to `GET`, is case-insensitive (stored uppercased), and must be one of `GET`, `POST`, `PUT`, `DELETE`, `PATCH`.\n- `timeout` defaults to 30 and must be greater than 0.\n- A `GET` request cannot have a body.\n- Headers keep insertion order.",
+  "notes": "### Builder methods taking self\nEach setter takes `self` by value and returns `Self`, so calls chain. Moving the builder avoids cloning its fields.\n\n```rust\nfn name(mut self, n: &str) -> Self { self.name = Some(n.to_string()); self }\n```\n\n### Option fields\nA builder field is `None` until set. `unwrap_or` supplies a default and `ok_or_else` turns a missing required field into an error.\n\n```rust\nlet level = self.level.unwrap_or(1);\n```\n\n### Validation with Result\nChecks happen once, in `build`, where every field is known. Returning `Result` reports which rule failed.\n\n```rust\nif level == 0 { return Err(\"level must be positive\".into()); }\n```",
+  "hints": [
+    "`ok_or_else(|| ...)?` turns a missing `Option` into an error inside a `Result` function.",
+    "`to_uppercase()` normalises the method name."
+  ]
+}

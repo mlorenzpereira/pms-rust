@@ -1,0 +1,18 @@
+{
+  "id": 19,
+  "slug": "rectangle-struct",
+  "title": "Rectangle Struct",
+  "difficulty": "easy",
+  "concepts": [
+    "structs",
+    "impl blocks",
+    "methods",
+    "associated fn new"
+  ],
+  "description": "Define `struct Rectangle { width: u32, height: u32 }` (both fields public) with these methods:\n\n- `Rectangle::new(width, height) -> Rectangle` (associated function)\n- `area(&self) -> u32`\n- `perimeter(&self) -> u32`\n- `is_square(&self) -> bool`\n- `can_hold(&self, other: &Rectangle) -> bool` — true when `self` is at least as wide AND at least as tall as `other`.\n\n**Examples**\n\n```\nRectangle::new(3, 4).area()           -> 12\nRectangle::new(3, 4).perimeter()      -> 14\nRectangle::new(4, 4).is_square()      -> true\nRectangle::new(5, 5).can_hold(&Rectangle::new(3, 4)) -> true\n```",
+  "notes": "### Structs\nA struct groups named fields. Construct with `Name { field: value }` or, when names match, `Name { width, height }`.\n\n### impl blocks and methods\nMethods go in an `impl` block. `&self` borrows the instance read-only. Associated functions have no `self` and are called with `Type::name(...)`, like `Rectangle::new`.\n\n```rust\nimpl Counter {\n    fn new() -> Self { Counter { n: 0 } }\n    fn get(&self) -> u32 { self.n }\n}\n```\n\n`Self` is an alias for the type being implemented.",
+  "hints": [
+    "Struct literal shorthand: `Rectangle { width, height }` works when the variable names match the fields.",
+    "`can_hold` needs two comparisons joined with `&&`."
+  ]
+}

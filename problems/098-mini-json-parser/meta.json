@@ -1,0 +1,16 @@
+{
+  "id": 98,
+  "slug": "mini-json-parser",
+  "title": "Mini JSON Parser",
+  "difficulty": "hard",
+  "concepts": [
+    "recursive descent",
+    "Peekable"
+  ],
+  "description": "Implement a small JSON parser: `parse(input: &str) -> Result<Value, String>`, with\n\n```rust\npub enum Value { Null, Bool(bool), Number(f64), Str(String), Array(Vec<Value>), Object(HashMap<String, Value>) }\n```\n\nSupported syntax:\n- `null`, `true`, `false`\n- numbers: optional `-`, digits, optional fraction and exponent (`-12.5e1`)\n- strings in double quotes with the escapes `\\\"`, `\\\\`, `\\/`, `\\n`, `\\t`, `\\r`\n- arrays `[...]` and objects `{\"key\": value}` with arbitrary whitespace\n\nAny malformed input is an `Err` with a message. This includes trailing characters after the top-level value, a trailing comma, a missing colon, an unterminated string, or an unknown literal.",
+  "notes": "### Recursive descent\nEach grammar rule becomes a function. A value parser checks the next character and calls the parser for the matching branch, and arrays or objects call the value parser again.\n\n```rust\nfn parse_value(it: &mut Peekable<Chars>) -> Result<Value, String> { /* dispatch */ }\n```\n\n### Peekable\n`peek()` returns the next item without consuming it, so the parser can decide which branch to take before committing.\n\n```rust\nlet mut it = \"ab\".chars().peekable();\nassert_eq!(it.peek(), Some(&'a'));\n```",
+  "hints": [
+    "Skip whitespace before every token.",
+    "`matches!(it.peek(), Some(c) if c.is_whitespace())` is a convenient check."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": 23,
+  "slug": "capitalize-words",
+  "title": "Capitalize Words",
+  "difficulty": "easy",
+  "concepts": [
+    "String building",
+    "char::to_uppercase",
+    "split",
+    "join"
+  ],
+  "description": "Write `capitalize(s: &str) -> String`. Split `s` on single space characters `' '`, capitalize each piece, and join them back with `' '`. Capitalizing a word means its first character is uppercased and the rest are lowercased. Empty pieces stay empty, so the original spacing is preserved.\n\n**Examples**\n\n```\ncapitalize(\"hello world\")   -> \"Hello World\"\ncapitalize(\"rUST is FUN\")   -> \"Rust Is Fun\"\ncapitalize(\"  a  b \")        -> \"  A  B \"\ncapitalize(\"\")               -> \"\"\n```",
+  "notes": "### Building Strings\n`String` grows with `push_str` and `push`. `join` builds a string from a slice of pieces with a separator.\n\n### char::to_uppercase\n`char::to_uppercase` returns an iterator, because some characters expand to several (`'ß'` -> `\"SS\"`). Use `.collect::<String>()` to gather it.\n\n### Slicing a str after the first char\n`chars()` gives an iterator; `Chars::as_str()` returns the rest of the string as `&str`.",
+  "hints": [
+    "`let mut chars = word.chars(); chars.next()` takes the first character.",
+    "`s.split(' ')` (not `split_whitespace`) keeps the empty pieces that preserve spacing."
+  ]
+}

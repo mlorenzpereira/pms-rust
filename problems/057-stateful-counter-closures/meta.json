@@ -1,0 +1,18 @@
+{
+  "id": 57,
+  "slug": "stateful-counter-closures",
+  "title": "Stateful Counter Closures",
+  "difficulty": "medium",
+  "concepts": [
+    "FnMut",
+    "captured mutable state",
+    "move closures",
+    "generic FnMut parameters"
+  ],
+  "description": "Implement two functions:\n\n- `make_counter() -> impl FnMut() -> u32` returns a closure that yields `1` on its first call, `2` on the second, and so on.\n- `call_times<F>(f: F, k: usize) -> Vec<u32> where F: FnMut() -> u32` calls `f` exactly `k` times and returns the results in order.\n\n**Examples**\n\n```\ncall_times(make_counter(), 3)   // [1, 2, 3]\ncall_times(make_counter(), 0)   // []\n```",
+  "notes": "### FnMut\nA closure that mutates captured state implements `FnMut`, not `Fn`. Calling it needs a mutable binding (`let mut c = make_counter();`). A function that accepts it must take `F: FnMut`, and it should take `mut f: F` so it can call `f()`.\n\n```rust\nlet mut total = 0;\nlet mut add = |x: i32| total += x;\nadd(2);\nadd(3);\n// total is 5 after the last call\n```\n\n### Owned state inside the closure\n`move` moves the counter into the closure. Every call changes that copy, and the state survives between calls.\n\n```rust\nfn make_flag() -> impl FnMut() -> bool {\n    let mut on = false;\n    move || { on = !on; on }\n}\n```",
+  "hints": [
+    "Put `let mut count = 0;` before the closure, then `move || { count += 1; count }`.",
+    "In `call_times`, collect with `for _ in 0..k { out.push(f()); }`."
+  ]
+}

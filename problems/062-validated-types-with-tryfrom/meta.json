@@ -1,0 +1,18 @@
+{
+  "id": 62,
+  "slug": "validated-types-with-tryfrom",
+  "title": "Validated Types with TryFrom",
+  "difficulty": "medium",
+  "concepts": [
+    "TryFrom / TryInto",
+    "associated Error type",
+    "newtype invariants",
+    "private fields"
+  ],
+  "description": "Create two newtypes whose values are validated when they are constructed.\n\n- `pub struct EvenNumber(i64)`. `TryFrom<i64>` succeeds when the input is even. Otherwise it returns `ValidationError::NotEven(n)`. Negative even numbers are valid.\n- `pub struct Percentage(u8)`. `TryFrom<i64>` succeeds for `0..=100`. Otherwise it returns `ValidationError::OutOfRange(n)`.\n- `pub enum ValidationError { NotEven(i64), OutOfRange(i64) }`, deriving `Debug` and `PartialEq`.\n- Each type has `pub fn value(&self) -> ...` returning the inner value: `i64` for `EvenNumber`, `u8` for `Percentage`.\n- Both types derive `Debug`, `Clone`, `Copy` and `PartialEq`.\n\nThe inner field stays private, so the only way to build these types is through `try_from` / `try_into`.\n\n**Examples**\n\n```\nEvenNumber::try_from(4)     // Ok(EvenNumber(4))\nEvenNumber::try_from(7)     // Err(NotEven(7))\nPercentage::try_from(101)   // Err(OutOfRange(101))\n```",
+  "notes": "### TryFrom and TryInto\n`TryFrom` is the fallible counterpart of `From`. It declares an associated `type Error` and returns `Result<Self, Self::Error>`. Implementing `TryFrom` gives you `TryInto` for free.\n\n```rust\nstruct Positive(u32);\nimpl TryFrom<i32> for Positive {\n    type Error = String;\n    fn try_from(v: i32) -> Result<Self, String> {\n        u32::try_from(v).map(Positive).map_err(|_| \"negative\".into())\n    }\n}\n```\n\n### Newtypes as proof\nIf the field is private, a value of type `EvenNumber` proves its invariant. Functions that take `EvenNumber` never need to check again. This is the core use of the newtype pattern.\n\n```rust\nstruct NonEmpty(String);\n// with a private field, only the constructor can create one\n```\n\n### Negative numbers\n`%` in Rust keeps the sign of the dividend, so `-3 % 2 == -1`. Compare with `!= 0` rather than `== 1` when testing for odd numbers, or use `rem_euclid`.\n\n```rust\nassert_eq!(-3 % 2, -1);\nassert_eq!((-3i32).rem_euclid(2), 1);\n```",
+  "hints": [
+    "`n % 2 == 0` tests for even. This also works for negative numbers.",
+    "`(0..=100).contains(&n)` tests the range, and `n as u8` is safe after that check."
+  ]
+}

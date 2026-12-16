@@ -1,0 +1,18 @@
+{
+  "id": 77,
+  "slug": "shared-ownership-rc-refcell",
+  "title": "Shared Ownership with Rc<RefCell>",
+  "difficulty": "hard",
+  "concepts": [
+    "Rc and strong_count",
+    "RefCell borrow_mut",
+    "Rc::ptr_eq"
+  ],
+  "description": "A shared bank ledger: several owners hold handles to the same account. The account type is provided in the starter as `SharedAccount = Rc<RefCell<Account>>`.\n\nImplement:\n\n- `new_account(owner, balance)` — create a new shared account.\n- `balance(acc)` — current balance.\n- `share_count(acc)` — number of live `Rc` handles to this account (`Rc::strong_count`).\n- `transfer(from, to, amount)` — move `amount` from `from` to `to`. Returns `Err` with a message when:\n  - `from` and `to` are the same account (`Rc::ptr_eq`): `\"cannot transfer to same account\"`\n  - `amount <= 0`: `\"amount must be positive\"`\n  - `from` has less than `amount`: `\"insufficient funds: have X, need Y\"`\n\n  A failed transfer must leave both balances unchanged.\n\n```rust\npub type SharedAccount = Rc<RefCell<Account>>;\npub fn new_account(owner: &str, balance: i64) -> SharedAccount\npub fn balance(acc: &SharedAccount) -> i64\npub fn share_count(acc: &SharedAccount) -> usize\npub fn transfer(from: &SharedAccount, to: &SharedAccount, amount: i64) -> Result<(), String>\n```\n\n**Examples**\n\n```\nlet a = new_account(\"ann\", 100);\nlet b = new_account(\"bob\", 0);\ntransfer(&a, &b, 30) // Ok(()); a = 70, b = 30\nlet a2 = Rc::clone(&a);\nshare_count(&a)       // 2\n```",
+  "notes": "### Rc and strong_count\n`Rc<T>` gives several owners shared access to one value. Each `Rc::clone` increments a reference count, and the value is freed when the count reaches zero. `Rc::strong_count` reports the current count.\n\n```rust\nuse std::rc::Rc;\nlet a = Rc::new(5);\nlet b = Rc::clone(&a);\nassert_eq!(Rc::strong_count(&a), 2);\n```\n\n### RefCell borrow_mut\n`Rc` only gives shared references, so mutation needs `RefCell<T>`. `borrow_mut()` checks borrow rules at runtime and panics if the value is already borrowed. Keep each `RefMut` short-lived, and never hold two mutable borrows of the same cell at once.\n\n```rust\nlet cell = RefCell::new(1);\n*cell.borrow_mut() += 1;\n```\n\n### Rc::ptr_eq\n`Rc::ptr_eq(&a, &b)` checks whether two handles point to the same allocation. Use it to detect the same-account case before calling `borrow_mut` on both, which would otherwise panic.",
+  "hints": [
+    "Check Rc::ptr_eq and amount before borrowing anything.",
+    "Borrow the source mutably, check its balance, subtract, then borrow the destination and add.",
+    "share_count is just Rc::strong_count applied to the handle."
+  ]
+}

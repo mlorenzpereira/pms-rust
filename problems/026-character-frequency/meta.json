@@ -1,0 +1,17 @@
+{
+  "id": 26,
+  "slug": "character-frequency",
+  "title": "Character Frequency",
+  "difficulty": "easy",
+  "concepts": [
+    "HashMap",
+    "entry API",
+    "or_insert"
+  ],
+  "description": "Write `char_freq(s: &str) -> HashMap<char, usize>` that counts how many times each character appears in `s`. Counting is case-sensitive and includes spaces and punctuation.\n\n**Examples**\n\n```\nchar_freq(\"hello\")  -> {'h': 1, 'e': 1, 'l': 2, 'o': 1}\nchar_freq(\"Aa\")     -> {'A': 1, 'a': 1}\nchar_freq(\"\")       -> {}\n```",
+  "notes": "### HashMap\n`HashMap<K, V>` maps keys to values. Index with `map[&key]` (panics if missing) or use `get`.\n\n### The entry API\n`map.entry(key)` gives a handle to a slot. `.or_insert(default)` inserts `default` when the key is absent and returns a `&mut` to the value, so `*map.entry(k).or_insert(0) += 1` is the standard counting idiom.",
+  "hints": [
+    "`s.chars()` yields each `char`.",
+    "`*m.entry(c).or_insert(0) += 1;` is the whole loop body."
+  ]
+}

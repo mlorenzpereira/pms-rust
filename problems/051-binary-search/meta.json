@@ -1,0 +1,17 @@
+{
+  "id": 51,
+  "slug": "binary-search",
+  "title": "Binary Search",
+  "difficulty": "medium",
+  "concepts": [
+    "slices and usize indices",
+    "Ordering and cmp",
+    "manual implementation"
+  ],
+  "description": "Implement binary search by hand on a sorted slice.\n\n`binary_search(items: &[i32], target: i32) -> Option<usize>`\n- `items` is sorted in ascending order.\n- Return `Some(index)` where `items[index] == target`, or `None` if the target is absent.\n- When the target appears more than once, any matching index is acceptable.\n- An empty slice returns `None`.\n\nDo not call `slice::binary_search` or `binary_search_by`. The point is to write the loop.",
+  "notes": "### Halving the search range\nKeep a half-open range `[lo, hi)`. Check the middle element. Depending on the comparison, move `lo` or `hi` to discard half the range. Stop when the range is empty.\n\n### Ordering\n`a.cmp(&b)` returns `std::cmp::Ordering`, which is `Less`, `Equal` or `Greater`. A `match` on it is clearer than nested `if`s.\n\n### Avoiding overflow\n`mid = lo + (hi - lo) / 2` is safer than `(lo + hi) / 2`. For `usize` the sum can overflow in principle.",
+  "hints": [
+    "Set `lo = 0` and `hi = items.len()`. Loop while `lo < hi`.",
+    "`items[mid].cmp(&target)` gives `Less` when the middle is too small, so move `lo = mid + 1`."
+  ]
+}

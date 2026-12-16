@@ -1,0 +1,18 @@
+{
+  "id": 82,
+  "slug": "topological-sort",
+  "title": "Topological Sort",
+  "difficulty": "hard",
+  "concepts": [
+    "Kahn's algorithm",
+    "in-degree counting",
+    "cycle detection with Result"
+  ],
+  "description": "Order a set of tasks so that every dependency comes before the task that needs it.\n\nInput is a list of edges `(a, b)`, meaning `a` must come before `b`. Every name that appears in any edge is a node.\n\nReturn `Ok(order)` with every node exactly once. When several nodes are ready at the same time, choose the alphabetically smallest one first, so the result is deterministic.\n\nIf the dependencies contain a cycle, return `Err(\"cycle detected\".to_string())`. An empty edge list gives `Ok(vec![])`.\n\n```rust\npub fn topo_sort(edges: &[(&str, &str)]) -> Result<Vec<String>, String>\n```\n\n**Examples**\n\n```\ntopo_sort(&[(\"a\", \"b\"), (\"c\", \"d\")]) => Ok([\"a\", \"b\", \"c\", \"d\"])\ntopo_sort(&[(\"a\", \"b\"), (\"b\", \"a\")]) => Err(\"cycle detected\")\n```",
+  "notes": "### Kahn's algorithm\nKahn's algorithm repeatedly removes a node that has no remaining incoming edges, appends it to the output, and removes its outgoing edges. If it runs out of such nodes before every node is output, the leftover nodes form a cycle.\n\n```rust\nlet mut ready = vec![start_node];\nwhile let Some(n) = ready.pop() { order.push(n); }\n```\n\n### In-degree counting\nThe in-degree of a node is the number of edges pointing into it. Store it in a map, increment it for each edge, and decrement it each time a predecessor is output. A node becomes ready when its count reaches zero.\n\n```rust\n*indegree.entry(to).or_insert(0) += 1;\n```\n\n### Cycle detection with Result\nA cycle means the output has fewer nodes than the graph has. Check the lengths at the end and return `Err` instead of a partial order. `Result<T, E>` lets the caller distinguish a valid order from invalid input.\n\n`BTreeMap` and `BTreeSet` iterate in sorted order, which gives the deterministic tie-breaking the task asks for.",
+  "hints": [
+    "Build two maps: in-degree per node and the list of outgoing neighbours per node. Make sure every node appears in the in-degree map, even with count 0.",
+    "Put all zero in-degree nodes into a BTreeSet; repeatedly take the smallest one with pop_first, and decrement its neighbours' counts.",
+    "If the output length is less than the number of nodes, return the cycle error."
+  ]
+}

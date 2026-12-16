@@ -1,0 +1,17 @@
+{
+  "id": 17,
+  "slug": "square-everything",
+  "title": "Square Everything",
+  "difficulty": "easy",
+  "concepts": [
+    "map",
+    "collect into Vec",
+    "closures"
+  ],
+  "description": "Write `squares(nums: &[i32]) -> Vec<i32>` that returns a new vector holding the square of each input value, in the same order.\n\n**Examples**\n```\nsquares(&[1, 2, 3]) -> [1, 4, 9]\nsquares(&[-4])      -> [16]\nsquares(&[])        -> []\n```",
+  "notes": "### `map` and `collect`\n`map` transforms each item with a closure. `collect` gathers the results into a collection, and the return type `Vec<i32>` tells the compiler which one.\n\n```rust\nlet doubled: Vec<i32> = [1, 2].iter().map(|x| x * 2).collect();\n```\n\n### References in closures\n`iter()` yields `&i32`. Multiplying two references works through the `Mul` impls for references, so `|x| x * x` gives an `i32`.\n\n```rust\nlet v = vec![3];\nlet r: &i32 = &v[0];\nlet n: i32 = *r + 1; // 4\n```",
+  "hints": [
+    "`nums.iter().map(|x| x * x).collect()` is the function.",
+    "The target type comes from the return type `Vec<i32>`."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 37,
+  "slug": "generic-largest",
+  "title": "Generic Largest",
+  "difficulty": "medium",
+  "concepts": [
+    "generics",
+    "trait bounds T: PartialOrd + Copy",
+    "Option return"
+  ],
+  "description": "Write `largest<T>(items: &[T]) -> Option<T>` that returns the largest element of a slice, or `None` if the slice is empty.\n\nIt must work for any `T` that can be ordered and copied: integers, floats, `char`, and so on.\n\n**Examples**\n```\nlargest(&[3, 9, 2]) -> Some(9)\nlargest(&[1.5, -2.0]) -> Some(1.5)\nlargest::<i32>(&[]) -> None\n```",
+  "notes": "### Generics and trait bounds\n`fn largest<T: PartialOrd + Copy>(...)` says \"for any type T that supports `<` and can be copied\". Without the bound the body will not compile.\n\n- `PartialOrd` provides `>` and `<`. It is weaker than `Ord` so floats are allowed.\n- `Copy` lets you return a value out of a slice without moving it out.\n\n### Option\nEmpty input has no answer, so return `None` instead of panicking.",
+  "hints": [
+    "Start with `let mut iter = items.iter();` and `let mut best = *iter.next()?;` (only after checking for emptiness).",
+    "Compare with `if x > best`. `PartialOrd` makes `>` available."
+  ]
+}

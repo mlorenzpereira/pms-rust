@@ -1,0 +1,17 @@
+{
+  "id": 20,
+  "slug": "compass-directions",
+  "title": "Compass Directions",
+  "difficulty": "easy",
+  "concepts": [
+    "enums",
+    "match exhaustiveness",
+    "impl on enums"
+  ],
+  "description": "Define `enum Direction { North, East, South, West }` (derive `Debug, Clone, Copy, PartialEq, Eq`) with these methods, each taking `self` by value:\n\n- `turn_left(self) -> Direction` — 90° counter-clockwise (North -> West)\n- `turn_right(self) -> Direction` — 90° clockwise (North -> East)\n- `opposite(self) -> Direction`\n\n**Examples**\n\n```\nNorth.turn_left()  -> West\nNorth.turn_right() -> East\nEast.opposite()    -> West\n```",
+  "notes": "### Enums\nAn enum is a type with a fixed set of variants. Refer to variants with `Direction::North`.\n\n### match exhaustiveness\n`match` must cover every variant. The compiler rejects a `match` that misses one, which makes adding a variant later a safe change.\n\n```rust\nmatch self {\n    Direction::North => Direction::East,\n    // ...every other variant...\n}\n```\n\n### impl on enums\nEnums take `impl` blocks just like structs. `self` by value is fine here because the type is `Copy`.",
+  "hints": [
+    "Each method is a `match self { ... }` with one arm per variant.",
+    "Turning left four times should return to the start; your tests can check that."
+  ]
+}

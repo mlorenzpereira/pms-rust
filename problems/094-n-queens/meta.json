@@ -1,0 +1,16 @@
+{
+  "id": 94,
+  "slug": "n-queens",
+  "title": "N-Queens",
+  "difficulty": "hard",
+  "concepts": [
+    "backtracking",
+    "diagonal indexing"
+  ],
+  "description": "Place `n` queens on an `n x n` board so that no two attack each other (same row, column, or diagonal).\n\n- `count_n_queens(n: usize) -> usize` returns the number of solutions.\n- `first_solution(n: usize) -> Option<Vec<String>>` returns the first solution found by row-by-row search that tries columns in increasing order. Each row is a string of `'.'` and one `'Q'`. Returns `None` if no solution exists.\n\n**Examples**\n\n```\ncount_n_queens(4) -> 2\nfirst_solution(4) -> Some([\".Q..\", \"...Q\", \"Q...\", \"..Q.\"])\nfirst_solution(2) -> None\n```",
+  "notes": "### Backtracking\nBuild a solution one choice at a time. If a choice leads to a dead end, undo it and try the next option. Each placement is reverted with the same values that were set.\n\n```rust\nflags[i] = true;\nrecurse();\nflags[i] = false; // undo\n```\n\n### Diagonal indexing\nTwo squares share a diagonal when `row + col` or `row - col` match. Adding `n - 1` keeps the second index non-negative, so both can index a `Vec<bool>`.\n\n```rust\nlet d2 = row + (n - 1 - col);\n```",
+  "hints": [
+    "Keep three `Vec<bool>` arrays: columns, `row+col` diagonals, and `row+(n-1-col)` anti-diagonals.",
+    "Store the chosen column per row in a `Vec<usize>` and convert it to strings at the end."
+  ]
+}

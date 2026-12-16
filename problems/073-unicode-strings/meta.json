@@ -1,0 +1,18 @@
+{
+  "id": 73,
+  "slug": "unicode-strings",
+  "title": "Unicode-Aware Strings",
+  "difficulty": "medium",
+  "concepts": [
+    "chars vs bytes",
+    "char_indices",
+    "len() vs chars().count()"
+  ],
+  "description": "Rust strings are UTF-8, so `len()` counts bytes, not characters. Implement three functions that work on characters:\n\n- `char_len(s)` — number of Unicode scalar values in `s`.\n- `truncate_chars(s, max)` — the longest prefix of `s` that contains at most `max` characters. Never split a character.\n- `reverse_words(s)` — split on whitespace, reverse the word order, and join with a single space. Leading, trailing and repeated spaces are dropped.\n\n```rust\npub fn char_len(s: &str) -> usize\npub fn truncate_chars(s: &str, max: usize) -> String\npub fn reverse_words(s: &str) -> String\n```\n\n**Examples**\n\n```\nchar_len(\"héllo\")            => 5   (but \"héllo\".len() == 6)\ntruncate_chars(\"héllo\", 2)  => \"hé\"\nreverse_words(\"  the quick  fox \") => \"fox quick the\"\n```",
+  "notes": "### chars vs bytes\n`s.len()` returns the number of bytes in UTF-8, and a non-ASCII character can take 2 to 4 bytes. `s.chars()` iterates over Unicode scalar values, which is what humans usually mean by a character.\n\n```rust\nassert_eq!(\"é\".len(), 2);\nassert_eq!(\"é\".chars().count(), 1);\n```\n\n### char_indices\n`char_indices()` yields `(byte_offset, char)` pairs. Use it when you need to slice a string at a character boundary, because slicing with `&s[..n]` takes byte positions.\n\n```rust\nfor (i, c) in \"aé\".char_indices() { println!(\"{i} {c}\"); }\n```\n\n### len() vs chars().count()\nUse `len()` when you need storage size and `chars().count()` when you need the number of characters. Confusing the two causes bugs with accented text and emoji.",
+  "hints": [
+    "char_len can be a one-liner built from chars() and count().",
+    "For truncate_chars, use char_indices().nth(max): the byte offset it returns is a safe place to slice.",
+    "For reverse_words, split_whitespace() already skips extra spaces; reverse the iterator and join the results."
+  ]
+}

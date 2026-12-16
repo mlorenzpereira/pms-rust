@@ -1,0 +1,18 @@
+{
+  "id": 74,
+  "slug": "config-parser",
+  "title": "Config Parser",
+  "difficulty": "medium",
+  "concepts": [
+    "split_once",
+    "trim and lines()",
+    "Result with line numbers"
+  ],
+  "description": "Parse a simple `key = value` configuration format into a `HashMap<String, String>`.\n\nRules:\n- Each non-blank line is a `key = value` pair. Split on the first `=` only, so values may contain `=`.\n- Trim whitespace around keys and values.\n- Blank lines and lines whose trimmed form starts with `#` are ignored.\n- If a key appears twice, the later value wins.\n- A line with no `=` is an error: `line N: missing '='`.\n- A line whose key is empty after trimming is an error: `line N: empty key`.\n\n`N` is the 1-based line number in the input.\n\n```rust\npub fn parse_config(text: &str) -> Result<HashMap<String, String>, String>\n```\n\n**Examples**\n\n```\n\"name = app\\n# comment\\nurl = http://x?a=b\"\n  => {name: \"app\", url: \"http://x?a=b\"}\n\"a = 1\\nbroken\"  => Err(\"line 2: missing '='\")\n\"= 1\"            => Err(\"line 1: empty key\")\n```",
+  "notes": "### split_once\n`str::split_once(pat)` splits at the first match and returns `Option<(&str, &str)>`. It is the right tool for `key=value` because the value may itself contain the separator.\n\n```rust\nassert_eq!(\"a=b=c\".split_once('='), Some((\"a\", \"b=c\")));\n```\n\n### trim and lines()\n`lines()` splits on newlines and drops the trailing newline. `trim()` removes leading and trailing whitespace, which you need on both keys and values.\n\n```rust\nfor line in \"x\\n y \\n\".lines() { println!(\"[{}]\", line.trim()); }\n```\n\n### Result with line numbers\nUse `ok_or_else` to turn an `Option` into a `Result` with a message built only when the error happens. Pair it with `?` to return early. `enumerate()` gives you the line index so you can report the line number.\n\n```rust\nlet v = \"abc\".find('z').ok_or_else(|| format!(\"no z\"))?;\n```",
+  "hints": [
+    "Loop with enumerate over text.lines(); compute the 1-based line number as index + 1.",
+    "Skip a line when its trimmed form is empty or starts with '#'.",
+    "Use split_once('=') and ok_or_else to produce the missing '=' error; check the key for emptiness before inserting."
+  ]
+}

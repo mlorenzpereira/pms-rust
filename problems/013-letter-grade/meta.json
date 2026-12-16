@@ -1,0 +1,17 @@
+{
+  "id": 13,
+  "slug": "letter-grade",
+  "title": "Letter Grade",
+  "difficulty": "easy",
+  "concepts": [
+    "match with ranges",
+    "match guards",
+    "char"
+  ],
+  "description": "Write `grade(score: u32) -> char` that maps a score to a letter:\n\n- 90 and above: `'A'`\n- 80 to 89: `'B'`\n- 70 to 79: `'C'`\n- 60 to 69: `'D'`\n- below 60: `'F'`\n\n**Examples**\n```\ngrade(95) -> 'A'\ngrade(89) -> 'B'\ngrade(59) -> 'F'\n```",
+  "notes": "### `match` with guards\nA `match` arm can carry an `if` guard: `s if s >= 90 => 'A'`. Guards run after the pattern matches and let you test any condition.\n\n```rust\nmatch n {\n    x if x < 0 => \"negative\",\n    _ => \"non-negative\",\n}\n```\n\n### Range patterns\n`90..=100 => 'A'` matches an inclusive range. Ranges are only allowed for literal or `char` values, so guards are the usual choice when the bounds are computed.\n\n```rust\nmatch 42u8 {\n    0..=9 => \"digit\",\n    _ => \"more\",\n}\n```\n\n### `char` literals\n`'A'` is a `char`, which is a single Unicode scalar value. It is not a `&str`.\n\n```rust\nlet letter: char = 'B';\nlet s: &str = \"B\"; // &str, not char\n```",
+  "hints": [
+    "Write the highest threshold first and let the `_` arm catch everything else.",
+    "`s if s >= 90 => 'A'` is one arm."
+  ]
+}

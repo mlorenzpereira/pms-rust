@@ -1,0 +1,18 @@
+{
+  "id": 43,
+  "slug": "group-anagrams",
+  "title": "Group Anagrams",
+  "difficulty": "medium",
+  "concepts": [
+    "HashMap<String, Vec<String>>",
+    "sorting characters as a key",
+    "sort output"
+  ],
+  "description": "Group words that are anagrams of each other.\n\n`group_anagrams(words: &[&str]) -> Vec<Vec<String>>` must return:\n- each group's words sorted alphabetically\n- the groups ordered by their first word (the groups are sorted as `Vec<String>`)\n- an empty `Vec` for empty input\n\n**Example**\n```\ngroup_anagrams(&[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"])\n  -> [[\"ate\",\"eat\",\"tea\"], [\"bat\"], [\"nat\",\"tan\"]]\n```",
+  "notes": "### Canonical keys\nTwo words are anagrams if they have the same letters. Sorting the letters of a word gives a canonical key: `\"tea\"` and `\"eat\"` both become `\"aet\"`. Use that key in a `HashMap`.\n\n### Sorting output\n`HashMap` iteration order is unspecified. Sort the groups and the words so the output is deterministic. `Vec<Vec<String>>` implements `Ord`, so `sort()` works directly.",
+  "hints": [
+    "Collect the characters of each word into `Vec<char>`, sort it with `sort_unstable()`, and collect back into a `String` for the key.",
+    "`entry(key).or_insert_with(Vec::new).push(...)` is the usual pattern.",
+    "`map.into_values()` gives the groups by value."
+  ]
+}

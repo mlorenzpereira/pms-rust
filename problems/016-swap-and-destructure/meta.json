@@ -1,0 +1,18 @@
+{
+  "id": 16,
+  "slug": "swap-and-destructure",
+  "title": "Swap and Destructure",
+  "difficulty": "easy",
+  "concepts": [
+    "tuples",
+    "destructuring",
+    "returning tuples",
+    "Option"
+  ],
+  "description": "Write two functions:\n\n- `swap<A, B>(pair: (A, B)) -> (B, A)` returns the pair with its elements swapped.\n- `min_max(nums: &[i32]) -> Option<(i32, i32)>` returns `Some((min, max))` for a non-empty slice, or `None` for an empty one.\n\n**Examples**\n```\nswap((1, \"a\"))           -> (\"a\", 1)\nmin_max(&[3, 1, 4, 1, 5]) -> Some((1, 5))\nmin_max(&[])             -> None\n```",
+  "notes": "### Tuples\nA tuple groups values of different types, such as `(i32, &str)`. Access elements by position, `t.0`, or destructure with `let (a, b) = t;`.\n\n```rust\nlet pair: (i32, &str) = (1, \"one\");\nlet (n, name) = pair;\n```\n\n### Returning tuples\nFunctions can return several values as one tuple. The caller unpacks them with a `let` pattern.\n\n```rust\nfn split_at_mid(v: &[i32]) -> (usize, usize) {\n    (v.len() / 2, v.len())\n}\n```\n\n### `?` on `Option`\nInside a function that returns `Option`, the `?` operator returns `None` early. `*nums.first()?` takes the first element or returns `None` for an empty slice.\n\n```rust\nfn second(v: &[i32]) -> Option<i32> {\n    let x = v.get(1)?;\n    Some(*x)\n}\n```",
+  "hints": [
+    "Destructure the pair with `let (a, b) = pair;`, then return `(b, a)`.",
+    "For `min_max`, start the fold with the first element twice."
+  ]
+}

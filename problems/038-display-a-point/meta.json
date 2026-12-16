@@ -1,0 +1,17 @@
+{
+  "id": 38,
+  "slug": "display-a-point",
+  "title": "Display a Point",
+  "difficulty": "medium",
+  "concepts": [
+    "impl fmt::Display",
+    "derive(Debug)",
+    "to_string via Display"
+  ],
+  "description": "Implement `Display` for `Point` and `Line`. `Debug` is already derived in the starter.\n\n- `Point` displays as `(x, y)`, e.g. `(1, -2)`.\n- `Line` displays as `start -> end`, using the `Point` display, e.g. `(0, 0) -> (3, 4)`.\n\n`to_string()` comes for free from `Display`. `{:?}` uses the derived `Debug`, which prints `Point { x: 1, y: 2 }`.",
+  "notes": "### Display vs Debug\n- `Display` (`{}`) is user-facing text. You implement it by hand with `impl fmt::Display for T`.\n- `Debug` (`{:?}`) is for developers. `#[derive(Debug)]` generates it.\n\n### Implementing Display\n```rust\nimpl fmt::Display for Point {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"({}, {})\", self.x, self.y)\n    }\n}\n```\n`write!` into the formatter returns `fmt::Result`. Use `?` if you call it in several places.\n\n### to_string\nAny type implementing `Display` gets `to_string()` via the blanket impl.",
+  "hints": [
+    "Use `write!(f, \"({}, {})\", self.x, self.y)`.",
+    "For `Line`, `write!(f, \"{} -> {}\", self.start, self.end)` reuses the Point display."
+  ]
+}

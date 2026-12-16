@@ -1,0 +1,18 @@
+{
+  "id": 76,
+  "slug": "lru-cache",
+  "title": "LRU Cache",
+  "difficulty": "hard",
+  "concepts": [
+    "HashMap plus VecDeque",
+    "struct invariants",
+    "eviction on capacity"
+  ],
+  "description": "Implement a Least Recently Used cache mapping `i32` keys to `i32` values with a fixed capacity.\n\n- `new(capacity)` creates an empty cache.\n- `get(key)` returns the value if present and marks the key as most recently used. Returns `None` if absent.\n- `put(key, value)` inserts or updates a key and marks it most recently used. If the key is new and the cache is full, evict the least recently used key first.\n  - Updating an existing key never evicts anything.\n  - With capacity `0`, `put` does nothing.\n- `len()` is the number of stored entries; `is_empty()` is `len() == 0`.\n\n```rust\npub struct LruCache { /* your fields */ }\nimpl LruCache {\n    pub fn new(capacity: usize) -> Self\n    pub fn get(&mut self, key: i32) -> Option<i32>\n    pub fn put(&mut self, key: i32, value: i32)\n    pub fn len(&self) -> usize\n    pub fn is_empty(&self) -> bool\n}\n```\n\n**Examples**\n\n```\nlet mut c = LruCache::new(2);\nc.put(1, 1); c.put(2, 2);\nc.get(1);        // Some(1); key 2 is now least recently used\nc.put(3, 3);     // evicts 2\nc.get(2);        // None\n```",
+  "notes": "### HashMap plus VecDeque\nA `HashMap` gives O(1) lookup by key, but it cannot tell you which entry was used least recently. A `VecDeque` kept in usage order solves that: the front holds the least recently used key and the back holds the most recent. Moving a key to the back on each access keeps the order correct.\n\n```rust\nlet mut order: VecDeque<i32> = VecDeque::new();\norder.push_back(1);\nif let Some(front) = order.pop_front() { /* evict front */ }\n```\n\n### Struct invariants\nThe fields must agree: every key in the map should appear exactly once in the order queue, and the map never holds more than `capacity` entries. Update both structures in the same method so the invariant never breaks halfway through.\n\n### Eviction on capacity\nBefore inserting a new key into a full cache, remove the least recently used entry. Check whether the key already exists first, because updating an existing key must not evict.\n\n```rust\nif map.len() == capacity { /* evict */ }\n```",
+  "hints": [
+    "Write a private helper that moves a key to the back of the order queue; call it from both get and put.",
+    "In put, handle the 'key already exists' case first and return early, so only brand-new keys can trigger eviction.",
+    "Treat capacity 0 as a special case at the top of put."
+  ]
+}

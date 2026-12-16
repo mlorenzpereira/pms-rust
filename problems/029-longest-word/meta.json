@@ -1,0 +1,18 @@
+{
+  "id": 29,
+  "slug": "longest-word",
+  "title": "Borrow the Longest Word",
+  "difficulty": "easy",
+  "concepts": [
+    "borrowing",
+    "&str return values",
+    "lifetime elision",
+    "split_whitespace"
+  ],
+  "description": "Write `longest_word(s: &str) -> &str` that returns the longest whitespace-separated word in `s`, as a borrowed slice of `s`. Length is measured in characters. If two words tie, return the first one. If `s` contains no words, return `\"\"`. Punctuation is part of the word; do not strip it.\n\n**Examples**\n\n```\nlongest_word(\"the quick brown fox\") -> \"quick\"\nlongest_word(\"ab cd\")                -> \"ab\"\nlongest_word(\"   \")                  -> \"\"\n```",
+  "notes": "### Returning borrowed data\nA function that returns `&str` must return data that lives at least as long as the input. Lifetime elision handles the common case: with one reference input, the output borrows from it.\n\n```rust\nfn first(s: &str) -> &str { ... }   // same as fn first<'a>(s: &'a str) -> &'a str\n```\n\n### split_whitespace\n`str::split_whitespace()` yields borrowed `&str` pieces with no empty items.",
+  "hints": [
+    "Keep `best: &str = \"\"` and replace it when you find a longer word.",
+    "Compare with `chars().count()`, not `len()`, so multi-byte characters count once."
+  ]
+}

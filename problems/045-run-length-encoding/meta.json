@@ -1,0 +1,17 @@
+{
+  "id": 45,
+  "slug": "run-length-encoding",
+  "title": "Run-Length Encoding",
+  "difficulty": "medium",
+  "concepts": [
+    "Peekable iterators",
+    "String building",
+    "counting runs"
+  ],
+  "description": "Compress a string with run-length encoding. Each run of identical characters becomes its count followed by the character.\n\n`encode(s: &str) -> String`\n- `\"aaabcc\"` -> `\"3a1b2c\"`\n- `\"zzzzzzzzzzzz\"` (12 z) -> `\"12z\"`\n- `\"\"` -> `\"\"`\n\nRuns are counted per character; the output for each run is the decimal count then the character.",
+  "notes": "### Peekable\n`s.chars().peekable()` lets you look at the next character with `peek()` without consuming it. That is what tells you when a run ends.\n\n### Building Strings\n`push_str` adds a `&str`, `push` adds a `char`. `count.to_string()` converts the number.",
+  "hints": [
+    "Take the next char with `next()`. Then loop while `peek()` equals `Some(&c)`, consuming and incrementing the count.",
+    "Write the count before the character."
+  ]
+}

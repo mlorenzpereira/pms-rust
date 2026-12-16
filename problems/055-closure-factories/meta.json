@@ -1,0 +1,18 @@
+{
+  "id": 55,
+  "slug": "closure-factories",
+  "title": "Closure Factories",
+  "difficulty": "medium",
+  "concepts": [
+    "closures",
+    "impl Fn return types",
+    "move closures",
+    "higher-order functions"
+  ],
+  "description": "Write three functions that build and combine closures over `i32`:\n\n- `make_adder(n: i32) -> impl Fn(i32) -> i32` returns a closure that adds `n`.\n- `make_multiplier(n: i32) -> impl Fn(i32) -> i32` returns a closure that multiplies by `n`.\n- `compose(f, g) -> impl Fn(i32) -> i32` returns a closure equal to `x -> f(g(x))`. `g` runs first, then `f`.\n\n**Examples**\n\n```\nmake_adder(3)(4)                             // 7\nmake_multiplier(3)(4)                        // 12\ncompose(|x| x + 1, |x| x * 2)(5)             // (5 * 2) + 1 = 11\n```",
+  "notes": "### Returning closures\n`impl Fn(i32) -> i32` hides the concrete closure type behind a trait. The closure must be `move` so it owns `n`. Without `move`, it would borrow a local that is dropped when the function returns.\n\n```rust\nfn make_greeter(name: String) -> impl Fn() -> String {\n    move || format!(\"hi {name}\")\n}\n```\n\n### Generic closure arguments\n`F: Fn(i32) -> i32` accepts any closure or function with that signature. Store each argument in the returned closure to keep it alive.\n\n```rust\nfn twice<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {\n    f(f(x))\n}\n```",
+  "hints": [
+    "`move |x| x + n` captures `n` by value.",
+    "For `compose`, return `move |x| f(g(x))`. Both `f` and `g` must move into the closure."
+  ]
+}

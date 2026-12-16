@@ -1,0 +1,18 @@
+{
+  "id": 32,
+  "slug": "temperature-stats",
+  "title": "Temperature Stats",
+  "difficulty": "easy",
+  "concepts": [
+    "f64",
+    "Option for empty input",
+    "fold",
+    "returning tuples"
+  ],
+  "description": "Write `stats(temps: &[f64]) -> Option<(f64, f64, f64)>` returning `(min, max, mean)`. Return `None` if `temps` is empty.\n\n**Examples**\n\n```\nstats(&[20.5, 18.0, 25.0, 22.5]) -> Some((18.0, 25.0, 21.5))\nstats(&[7.0])                    -> Some((7.0, 7.0, 7.0))\nstats(&[])                       -> None\n```",
+  "notes": "### f64\n`f64` is a 64-bit float. Floats are not `Ord`, so `iter().max()` does not compile on them. Use `fold` with `f64::min` / `f64::max` instead.\n\n### fold\n`fold(init, |acc, x| ...)` reduces an iterator to one value. Starting from `f64::INFINITY` (for min) or `f64::NEG_INFINITY` (for max) gives a correct result for any non-empty input.\n\n### Mean\nCast the length with `as f64` before dividing.",
+  "hints": [
+    "`temps.iter().cloned().fold(f64::INFINITY, f64::min)` gives the minimum.",
+    "`iter().sum::<f64>()` gives the total for the mean."
+  ]
+}

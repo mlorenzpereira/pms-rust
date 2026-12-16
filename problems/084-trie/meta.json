@@ -1,0 +1,18 @@
+{
+  "id": 84,
+  "slug": "trie",
+  "title": "Trie",
+  "difficulty": "hard",
+  "concepts": [
+    "HashMap-based tree nodes",
+    "recursive traversal",
+    "prefix search"
+  ],
+  "description": "Implement a prefix tree (trie) that stores words character by character.\n\n- `Trie::new()` — an empty trie.\n- `insert(word)` — add a word. Inserting the same word twice has no extra effect.\n- `search(word)` — `true` only if `word` was inserted as a complete word.\n- `starts_with(prefix)` — `true` if some inserted word begins with `prefix`. The empty prefix is always `true`.\n- `words_with_prefix(prefix)` — all inserted words that begin with `prefix`, sorted alphabetically. Returns an empty vector if none match.\n\nWork with `char`s, so non-ASCII text such as `\"café\"` works.\n\n```rust\npub struct Trie { /* root node */ }\nimpl Trie {\n    pub fn new() -> Self\n    pub fn insert(&mut self, word: &str)\n    pub fn search(&self, word: &str) -> bool\n    pub fn starts_with(&self, prefix: &str) -> bool\n    pub fn words_with_prefix(&self, prefix: &str) -> Vec<String>\n}\n```\n\n**Examples**\n\n```\ninsert app, apple, banana\nsearch(\"app\")               => true\nsearch(\"appl\")              => false\nwords_with_prefix(\"ap\")     => [\"app\", \"apple\"]\n```",
+  "notes": "### HashMap-based tree nodes\nEach trie node maps a `char` to a child node, and carries a flag that says whether a word ends there. A `HashMap<char, Node>` handles any Unicode character without a fixed-size array. Use `entry(c).or_default()` to create a child on demand.\n\n```rust\n#[derive(Default)]\nstruct Node { children: HashMap<char, Node>, is_word: bool }\n```\n\n### Recursive traversal\nTo collect every word under a node, recurse into each child. Push the character before recursing and pop it afterwards, so one growing `String` buffer serves the whole walk.\n\n```rust\nbuf.push(c);\nrecurse(child, buf, out);\nbuf.pop();\n```\n\n### Prefix search\nTo answer `starts_with` or `words_with_prefix`, walk down the prefix one character at a time. If the walk fails, nothing matches. If it succeeds, the node you reached represents every word that starts with the prefix.",
+  "hints": [
+    "Insert by walking the characters and creating missing children; set is_word on the final node.",
+    "Write a private helper find(prefix) -> Option<&Node> that walks the characters and returns None on a missing child. search, starts_with and words_with_prefix can all use it.",
+    "For words_with_prefix, start a recursive DFS at the node found by find, carrying the prefix in a String, then sort the results before returning."
+  ]
+}

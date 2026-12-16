@@ -1,0 +1,18 @@
+{
+  "id": 80,
+  "slug": "associated-types",
+  "title": "Associated Types",
+  "difficulty": "hard",
+  "concepts": [
+    "trait with associated type",
+    "generic bounds with C::Item",
+    "default trait methods"
+  ],
+  "description": "Define a `Container` trait whose element type is an associated type, then implement it and write generic functions over it.\n\nTrait (in the starter):\n- `type Item;`\n- `fn len(&self) -> usize`\n- `fn get(&self, index: usize) -> Option<&Self::Item>`\n- `fn last_item(&self) -> Option<&Self::Item>` — provided default method: the item at `len() - 1`, or `None` if empty.\n\nImplement:\n- `Pair<T>` (`a`, `b`) — always has length 2; `get(0)` is `a`, `get(1)` is `b`, anything else is `None`.\n- `Words` (`items: Vec<String>`) with `Item = String`.\n\nFunctions:\n- `sum_all(c)` — sum of all items for a container whose `Item = i32`, as `i64`.\n- `first_or(c, default)` — first item cloned, or `default` if the container is empty.\n- `count_matching(c, pred)` — number of items for which `pred` returns true.\n\n```rust\npub trait Container { type Item; fn len(&self) -> usize; fn get(&self, index: usize) -> Option<&Self::Item>; fn last_item(&self) -> Option<&Self::Item> { /* ... */ } }\npub fn sum_all<C>(c: &C) -> i64 where C: Container<Item = i32>\npub fn first_or<C>(c: &C, default: C::Item) -> C::Item where C: Container, C::Item: Clone\npub fn count_matching<C, F>(c: &C, pred: F) -> usize where C: Container, F: Fn(&C::Item) -> bool\n```",
+  "notes": "### Trait with associated type\nAn associated type is a placeholder type declared inside a trait with `type Item;`. Each implementor chooses the concrete type, and code can refer to it as `Self::Item`. Use it when each implementation has one natural element type, rather than making the trait generic.\n\n```rust\ntrait Source { type Out; fn produce(&self) -> Self::Out; }\n```\n\n### Generic bounds with C::Item\nIn a generic function you can constrain the associated type directly: `C: Container<Item = i32>` fixes it, while `C::Item: Clone` adds a bound on it without fixing it. This keeps signatures precise without extra generic parameters.\n\n```rust\nfn first<C: Container>(c: &C) -> Option<&C::Item> { c.get(0) }\n```\n\n### Default trait methods\nA trait can supply a method body in terms of the required methods. Implementors get it for free and may override it. `last_item` is built only from `len` and `get`.",
+  "hints": [
+    "Each impl block needs `type Item = ...;` and implementations of len and get.",
+    "last_item can be written as: if len is 0, None; otherwise get(len - 1).",
+    "sum_all can loop 0..c.len() and use filter_map with get, mapping each &i32 to i64."
+  ]
+}

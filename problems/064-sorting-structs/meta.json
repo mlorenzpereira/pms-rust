@@ -1,0 +1,18 @@
+{
+  "id": 64,
+  "slug": "sorting-structs",
+  "title": "Sorting Structs",
+  "difficulty": "medium",
+  "concepts": [
+    "derive PartialEq, Eq, PartialOrd, Ord",
+    "sort / sort_by / sort_by_key",
+    "Ordering::then_with",
+    "stable sorting"
+  ],
+  "description": "Given this struct:\n\n```\n#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]\npub struct Employee { pub dept: String, pub name: String, pub age: u32, pub salary: u32 }\n```\n\nKeep the derive exactly as written, then implement three sort functions that take `&mut [Employee]`:\n\n- `sort_natural`: uses the derived `Ord`. Sort by `dept`, then `name`, both ascending.\n- `sort_by_pay_desc`: sort by `salary` descending. Break ties by `name` ascending.\n- `sort_youngest_first`: sort by `age` ascending. Keep the original order of employees with the same age (stable sort).",
+  "notes": "### Derived ordering\n`#[derive(PartialOrd, Ord)]` on a struct compares fields in declaration order. The first field decides, and later fields break ties. Reordering the fields changes the sort order.\n\n```rust\n#[derive(PartialEq, Eq, PartialOrd, Ord)]\nstruct Ver { major: u32, minor: u32 }\n// Ver { major: 1, minor: 9 } < Ver { major: 2, minor: 0 }\n```\n\n### Custom comparators\n`sort_by` takes a closure that returns `Ordering`. `then_with` chains a second comparison that runs only on ties. Use `b.salary.cmp(&a.salary)` to reverse a comparison.\n\n```rust\nlet mut v = vec![3, 1, 2];\nv.sort_by(|a, b| b.cmp(a)); // descending\n```\n\n### Stable sorts\n`sort`, `sort_by` and `sort_by_key` are stable: equal elements keep their input order. `sort_unstable*` variants do not guarantee this.\n\n```rust\nlet mut v = vec![(1, 'b'), (0, 'a'), (1, 'a')];\nv.sort_by_key(|p| p.0);\n// (1, 'b') still before (1, 'a')\n```",
+  "hints": [
+    "`v.sort()` uses the derived `Ord`, so `sort_natural` is one line.",
+    "For descending pay, `b.salary.cmp(&a.salary).then_with(|| a.name.cmp(&b.name))` gives the right ordering."
+  ]
+}

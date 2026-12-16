@@ -1,0 +1,18 @@
+{
+  "id": 85,
+  "slug": "parallel-sum-threads",
+  "title": "Parallel Sum with Threads",
+  "difficulty": "hard",
+  "concepts": [
+    "std::thread::spawn with move closures",
+    "JoinHandle",
+    "splitting work into chunks"
+  ],
+  "description": "Sum a slice of `u64` values using several threads.\n\n- Split `nums` into at most `workers` contiguous chunks of roughly equal size.\n- Spawn one thread per chunk with `std::thread::spawn`. Each thread must own its data, so copy each chunk into a `Vec` and move it into the closure.\n- Join every thread and add up the partial sums.\n\nEdge cases:\n- `workers == 0` is treated as `1`.\n- An empty slice returns `0`.\n- If `workers` is larger than `nums.len()`, use one thread per element.\n\n```rust\npub fn parallel_sum(nums: &[u64], workers: usize) -> u64\n```\n\n**Examples**\n\n```\nparallel_sum(&[1, 2, 3, 4], 2) => 10\nparallel_sum(&[], 4)           => 0\n```",
+  "notes": "### std::thread::spawn with move closures\n`thread::spawn` starts a new thread running a closure. The closure must be `'static` and `Send`, so it cannot borrow from the caller's stack. Use `move` to transfer ownership of the data into the closure.\n\n```rust\nlet v = vec![1, 2, 3];\nlet h = std::thread::spawn(move || v.iter().sum::<i32>());\n```\n\n### JoinHandle\n`spawn` returns a `JoinHandle<T>`. Calling `join()` waits for the thread to finish and returns `Result<T, _>`, which is `Err` if the thread panicked. Collect the handles first, then join them, so the threads actually run in parallel.\n\n### Splitting work into chunks\n`slice.chunks(n)` yields pieces of at most `n` elements. To choose a chunk size for `k` workers, divide the length by `k` and round up, so you never produce more than `k` chunks. `usize::div_ceil` does the rounding.\n\n```rust\nlet size = len.div_ceil(workers);\n```",
+  "hints": [
+    "Compute chunk_size = nums.len().div_ceil(workers), after replacing workers 0 with 1. Empty input returns 0 early.",
+    "For each chunk, call .to_vec() to get an owned Vec, then move it into thread::spawn.",
+    "Collect the JoinHandles into a Vec, then join each one and sum the results."
+  ]
+}

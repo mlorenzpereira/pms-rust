@@ -1,0 +1,18 @@
+{
+  "id": 69,
+  "slug": "count-islands",
+  "title": "Count Islands",
+  "difficulty": "medium",
+  "concepts": [
+    "grid traversal",
+    "&mut Vec<Vec<char>>",
+    "DFS with an explicit stack",
+    "bounds checks"
+  ],
+  "description": "Write `pub fn num_islands(grid: &mut Vec<Vec<char>>) -> usize` that counts islands in a grid. A cell with `'1'` is land and `'0'` is water. Islands are groups of land cells that touch horizontally or vertically (not diagonally).\n\nThe function sinks each island as it counts it by setting its cells to `'0'`. The grid is therefore modified; callers who need the original must pass a copy.\n\nAssume the grid is rectangular. An empty grid has zero islands.\n\n**Examples**\n\n```\n11110\n11010   -> 1\n11000\n00000\n\n11000\n11000   -> 3\n00100\n00011\n\n10\n01      -> 2   (diagonal cells are not connected)\n```",
+  "notes": "### Flood fill\nStart a traversal at each unvisited land cell. Mark cells as visited as you go so each cell is processed once. Overwriting `'1'` with `'0'` serves as the visited mark, so no extra `HashSet` is needed.\n\n```rust\n// Mark a visited cell by overwriting it:\nlet mut grid = vec![vec!['1']];\ngrid[0][0] = '0';\n```\n\n### Explicit stack vs recursion\nA recursive DFS can overflow the call stack on a large grid. An explicit `Vec` used as a stack avoids that, and the same algorithm works with `push` and `pop`.\n\n```rust\nlet mut stack = vec![(0usize, 0usize)];\nwhile let Some((r, c)) = stack.pop() { let _ = (r, c); }\n```\n\n### Bounds checks\nCheck every neighbour is inside the grid before reading it. With `usize`, subtracting 1 from 0 panics, so test `y > 0` before `y - 1`.\n\n```rust\nlet y: usize = 0;\nif y > 0 { let _up = y - 1; }\n```",
+  "hints": [
+    "For each cell equal to `'1'`, add one to the count, set it to `'0'`, and push it onto a stack.",
+    "Pop a cell and look at its four neighbours. Any neighbour equal to `'1'` gets the same treatment."
+  ]
+}

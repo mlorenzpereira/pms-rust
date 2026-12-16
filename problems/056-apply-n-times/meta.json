@@ -1,0 +1,17 @@
+{
+  "id": 56,
+  "slug": "apply-n-times",
+  "title": "Apply N Times",
+  "difficulty": "medium",
+  "concepts": [
+    "generic functions",
+    "F: Fn(T) -> T bounds",
+    "higher-order functions"
+  ],
+  "description": "Write `pub fn apply_n<T, F>(f: F, n: usize, x: T) -> T where F: Fn(T) -> T` that applies `f` to `x` exactly `n` times and returns the result. With `n == 0`, return `x` unchanged.\n\n**Examples**\n\n```\napply_n(|x| x * 2, 3, 1)                              // 8\napply_n(|s: String| s + \"!\", 2, \"hi\".to_string())    // \"hi!!\"\napply_n(|x| x + 1, 0, 5)                              // 5\n```",
+  "notes": "### Generic functions with closure bounds\n`F: Fn(T) -> T` means `f` can be called repeatedly through a shared reference. Each call receives an owned `T` and returns a new `T`, so the value can change type only if `T` stays the same across calls.\n\n```rust\nfn call_with<T, F: Fn(T) -> T>(f: F, x: T) -> T {\n    f(x)\n}\n```\n\n### Moving values through a loop\nPassing `x` into `f` moves it. Reassign the loop variable to the result so the next iteration works on the new value.\n\n```rust\nlet mut s = String::new();\nfor word in [\"a\", \"b\"] {\n    s = s + word; // s is moved and rebound\n}\n```",
+  "hints": [
+    "Loop `n` times and reassign: `acc = f(acc);`.",
+    "Start with `let mut acc = x;` and return `acc` after the loop."
+  ]
+}

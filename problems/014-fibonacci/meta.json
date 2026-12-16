@@ -1,0 +1,17 @@
+{
+  "id": 14,
+  "slug": "fibonacci",
+  "title": "Fibonacci",
+  "difficulty": "easy",
+  "concepts": [
+    "mutable variables",
+    "loops",
+    "tuple assignment"
+  ],
+  "description": "Write `fib(n: u32) -> u64` that returns the nth Fibonacci number, with `fib(0) = 0` and `fib(1) = 1`.\n\nOnly `n` up to `92` fits in a `u64`. Larger inputs are not required.\n\n**Examples**\n```\nfib(0)  -> 0\nfib(10) -> 55\nfib(50) -> 12586269025\n```",
+  "notes": "### Mutable variables\n`let mut` declares a variable you can reassign. Without `mut`, the compiler rejects any assignment.\n\n```rust\nlet mut count = 0;\ncount += 1;\n```\n\n### Iterating with state\nEach step computes the next pair from the last two. A loop with two mutable values is simpler than recursion, which would be exponential without memoization.\n\n```rust\nlet mut x = 1;\nfor _ in 0..3 {\n    x *= 2;\n} // x == 8\n```\n\n### Tuple assignment\n`(a, b) = (b, a + b);` is a destructuring assignment that updates both variables at once. You can also write `let t = a + b; a = b; b = t;`.\n\n```rust\nlet (mut a, mut b) = (1, 2);\n(a, b) = (b, a); // a == 2, b == 1\n```",
+  "hints": [
+    "Keep two variables `a` (current) and `b` (next).",
+    "Loop `n` times and return `a` at the end."
+  ]
+}

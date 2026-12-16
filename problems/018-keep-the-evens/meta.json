@@ -1,0 +1,17 @@
+{
+  "id": 18,
+  "slug": "keep-the-evens",
+  "title": "Keep the Evens",
+  "difficulty": "easy",
+  "concepts": [
+    "filter",
+    "closures",
+    "into_iter vs iter"
+  ],
+  "description": "Write `evens(v: Vec<i32>) -> Vec<i32>` that returns only the even values from `v`, in their original order. Take the vector by value and consume it.\n\n**Examples**\n```\nevens(vec![1, 2, 3, 4]) -> [2, 4]\nevens(vec![-2, 0, 5])   -> [-2, 0]\nevens(vec![1, 3])       -> []\n```",
+  "notes": "### `into_iter` vs `iter`\n`iter()` borrows items and yields `&T`. `into_iter()` consumes the collection and yields owned `T`. Taking `Vec<i32>` by value and calling `into_iter()` moves the values out without cloning.\n\n```rust\nlet v = vec![1, 2];\nfor x in v.iter() {\n    println!(\"{x}\");\n} // borrows\nlet owned: Vec<i32> = v.into_iter().collect(); // consumes\n```\n\n### `filter`\n`filter` keeps items where the closure returns `true`. The closure receives a reference to each item, so the item type is `&i32` here. `&i32 % i32` works because of the reference operator impls.\n\n```rust\nlet big: Vec<&i32> = [1, 5].iter().filter(|x| **x > 2).collect();\n```\n\n### Choosing\nIf you only need to read the data, a slice `&[i32]` is more flexible. Taking the `Vec` by value is the choice here because it is the stated contract.\n\n```rust\nfn len_of(xs: &[i32]) -> usize {\n    xs.len()\n}\n```",
+  "hints": [
+    "`v.into_iter().filter(|x| x % 2 == 0).collect()` is the whole function.",
+    "Remember the closure receives `&i32`."
+  ]
+}

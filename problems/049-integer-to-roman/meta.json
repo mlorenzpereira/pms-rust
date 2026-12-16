@@ -1,0 +1,17 @@
+{
+  "id": 49,
+  "slug": "integer-to-roman",
+  "title": "Integer to Roman",
+  "difficulty": "medium",
+  "concepts": [
+    "const arrays of tuples",
+    "greedy loops",
+    "Option for out-of-range input"
+  ],
+  "description": "Convert an integer to a Roman numeral.\n\n`int_to_roman(n: u32) -> Option<String>`\n- Valid input is 1 through 3999 inclusive. Return `Some(numeral)`.\n- Outside that range (0, or 4000 and above), return `None`.\n\nUse the standard subtractive forms: 4 is `IV`, 9 is `IX`, 40 is `XL`, 90 is `XC`, 400 is `CD`, 900 is `CM`.\n\n**Examples**\n```\nint_to_roman(1994) -> Some(\"MCMXCIV\")\nint_to_roman(58)   -> Some(\"LVIII\")\nint_to_roman(4000) -> None\n```",
+  "notes": "### Greedy conversion\nKeep a table of (value, symbol) pairs, ordered from largest to smallest and including the subtractive pairs such as (900, \"CM\"). For each pair, append the symbol while the number is at least the value. The greedy choice is always right for Roman numerals.\n\n### Const arrays\n`const TABLE: [(u32, &str); 13] = [...]` defines a compile-time table. Iterate with `TABLE.iter()` or destructure with `for &(value, symbol) in TABLE.iter()`.",
+  "hints": [
+    "Put the table at module level as a `const`.",
+    "Check the range first and return `None` before doing any work."
+  ]
+}

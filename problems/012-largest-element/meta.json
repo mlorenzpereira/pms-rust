@@ -1,0 +1,17 @@
+{
+  "id": 12,
+  "slug": "largest-element",
+  "title": "Largest Element",
+  "difficulty": "easy",
+  "concepts": [
+    "Option<T>",
+    "iter().max()",
+    "copied()"
+  ],
+  "description": "Write `largest(nums: &[i32]) -> Option<i32>` that returns the largest value, or `None` for an empty slice.\n\n**Examples**\n```\nlargest(&[3, 9, 2])  -> Some(9)\nlargest(&[-5, -1])   -> Some(-1)\nlargest(&[])         -> None\n```",
+  "notes": "### `Option<T>`\n`Option` is `Some(value)` or `None`. Rust uses it where other languages use a null value, so the caller must handle the empty case.\n\n```rust\nfn first_char(s: &str) -> Option<char> {\n    s.chars().next()\n}\n```\n\n### `iter().max()` and `copied()`\n`iter()` yields `&i32`. `max()` returns `Option<&i32>`, which is `None` when the iterator is empty. `copied()` turns `&i32` into `i32`, so the result is the `Option<i32>` the signature asks for.\n\n```rust\nlet v = vec![4, 8];\nlet m: Option<i32> = v.iter().copied().min(); // Some(4)\n```",
+  "hints": [
+    "`nums.iter().copied().max()` returns the right type.",
+    "`max()` already returns `None` for an empty iterator."
+  ]
+}

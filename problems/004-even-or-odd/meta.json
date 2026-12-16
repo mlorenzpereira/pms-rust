@@ -1,0 +1,17 @@
+{
+  "id": 4,
+  "slug": "even-or-odd",
+  "title": "Even or Odd",
+  "difficulty": "easy",
+  "concepts": [
+    "bool",
+    "% operator",
+    "if expressions"
+  ],
+  "description": "Write `is_even(n: i32) -> bool` that returns `true` when `n` is even. Negative numbers follow the same rule: `-4` is even and `-3` is odd.\n\n**Examples**\n```\nis_even(0)  -> true\nis_even(7)  -> false\nis_even(-4) -> true\n```",
+  "notes": "### `bool`\n`bool` has two values, `true` and `false`. Comparisons such as `==` produce a `bool` directly, so you can return the expression without an `if`.\n\n```rust\nlet is_big: bool = 10 > 3; // true\n```\n\n### The `%` operator\n`n % 2` is the remainder after dividing by 2. For negative numbers Rust's remainder takes the sign of the dividend, so `-3 % 2` is `-1`, not `1`. Comparing to `0` still works for both signs, because a remainder of `0` means even and anything else means odd.\n\n```rust\nlet r = 17 % 5;  // 2\nlet neg = -7 % 3; // -1\n```",
+  "hints": [
+    "`n % 2 == 0` is a complete answer.",
+    "Negative numbers give a remainder of 0 or -1, so checking `== 0` is safe."
+  ]
+}

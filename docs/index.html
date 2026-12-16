@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMS Rust</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#161a21;--panel2:#1c212a;--border:#2a303b;--fg:#e6e8eb;--muted:#8b93a1;
+  --accent:#f74c00;--accent2:#ff8a4c;--green:#3fb950;--red:#f85149;--yellow:#d29922;--blue:#58a6ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+#app{display:grid;grid-template-columns:290px 1fr 1fr;grid-template-rows:52px 1fr;height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--panel)}
+.logo{font-weight:800;font-size:18px;letter-spacing:.3px}.logo span{color:var(--accent)}
+.progress{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-left:auto}
+.bar{width:180px;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.pill{padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.easy{color:var(--green);background:#3fb95022}.medium{color:var(--yellow);background:#d2992222}.hard{color:var(--red);background:#f8514922}
+/* sidebar */
+#side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.filters{padding:10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border)}
+.filters input{background:var(--panel2);border:1px solid var(--border);color:var(--fg);border-radius:6px;padding:7px 9px;font:inherit}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{background:var(--panel2);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:3px 9px;font-size:12px}
+.seg button.on{color:var(--fg);border-color:var(--accent)}
+#list{overflow:auto;flex:1}
+.item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #20252e;cursor:pointer}
+.item:hover{background:var(--panel2)}.item.active{background:#f74c0018;border-left:3px solid var(--accent);padding-left:9px}
+.item .num{color:var(--muted);font-family:var(--mono);font-size:12px;width:26px}
+.item .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .st{width:16px;text-align:center}
+/* problem pane */
+#prob{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border)}
+.ptitle{padding:14px 18px 6px}
+.ptitle h1{margin:0 0 6px;font-size:20px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.concept{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--border);color:var(--accent2)}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--border)}
+.tabs button{background:none;border:0;color:var(--muted);padding:9px 10px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:6px 18px 30px;flex:1}
+.md h3{margin:18px 0 6px;font-size:15px;color:var(--accent2)}
+.md p{margin:8px 0}.md ul{padding-left:20px}
+.md code{font-family:var(--mono);font-size:12.5px;background:var(--panel2);padding:1px 5px;border-radius:4px}
+.md pre{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow:auto}
+.md pre code{background:none;padding:0}
+.hint{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+.btn{background:var(--panel2);border:1px solid var(--border);color:var(--fg);border-radius:7px;padding:7px 14px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:disabled{opacity:.6;cursor:wait}
+.btn.green{background:var(--green);border-color:var(--green);color:#04130a;font-weight:700}
+/* editor pane */
+#work{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel)}
+.toolbar .sp{flex:1}
+.kbd{color:var(--muted);font-size:12px}
+.editor{position:relative;flex:1 1 60%;min-height:200px;display:flex;overflow:hidden;background:#0b0d11}
+.gutter{font-family:var(--mono);font-size:13px;line-height:20px;color:#4b5363;text-align:right;padding:10px 8px 10px 10px;user-select:none;overflow:hidden;min-width:44px;white-space:pre}
+.ed-wrap{position:relative;flex:1;overflow:hidden}
+.ed-wrap pre,.ed-wrap textarea{position:absolute;inset:0;margin:0;padding:10px 12px;font-family:var(--mono);font-size:13px;line-height:20px;tab-size:4;white-space:pre;overflow:auto;border:0}
+.ed-wrap pre{pointer-events:none;color:var(--fg)}
+.ed-wrap textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none}
+.ed-wrap textarea::selection{background:#3b5070;color:transparent}
+.k{color:#ff7b72}.ty{color:#79c0ff}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#f2cc60}.m{color:#d2a8ff}.at{color:#7ee787}.lt{color:#ffa657}.fn{color:#d2a8ff}
+#out{flex:0 0 38%;min-height:120px;border-top:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel)}
+.outhead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.outbody{overflow:auto;padding:10px 12px;flex:1}
+.status{font-weight:700}.status.ok{color:var(--green)}.status.bad{color:var(--red)}.status.run{color:var(--yellow)}
+.tcase{font-family:var(--mono);font-size:12.5px;padding:2px 0}
+.tcase.ok::before{content:"✓ ";color:var(--green)}.tcase.bad::before{content:"✗ ";color:var(--red)}
+.raw{font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:#c9d1d9;background:#0b0d11;border:1px solid var(--border);border-radius:6px;padding:8px;margin-top:8px}
+.win{border:1px solid var(--green);background:#3fb95014;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.win b{color:var(--green)}
+.empty{color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">PMS <span>Rust</span></div>
+    <div class="kbd" id="mode">Rust practice · real <code>cargo test</code></div>
+    <div class="progress"><span id="ptext"></span><div class="bar" id="pbar"></div></div>
+  </header>
+  <aside id="side">
+    <div class="filters">
+      <input id="q" placeholder="Search title or concept…">
+      <div class="seg" id="fdiff"></div>
+      <div class="seg" id="fstat"></div>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <section id="prob">
+    <div class="ptitle"><h1 id="title"></h1><div class="meta" id="meta"></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="pbody md" id="pbody"></div>
+  </section>
+  <section id="work">
+    <div class="toolbar">
+      <button class="btn" id="prev">← Prev</button>
+      <button class="btn" id="next">Next →</button>
+      <span class="sp"></span>
+      <button class="btn" id="reset" title="Restore starter code">Reset</button>
+      <span class="kbd">⌘/Ctrl + Enter</span>
+      <button class="btn primary" id="run">▶ Run tests</button>
+    </div>
+    <div class="editor">
+      <div class="gutter" id="gutter"></div>
+      <div class="ed-wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+    </div>
+    <div id="out">
+      <div class="outhead"><b>Test results</b><span id="status" class="status"></span></div>
+      <div class="outbody" id="outbody"><div class="empty">Write your solution, then run the unit tests.</div></div>
+    </div>
+  </section>
+</div>
+<script>
+const KEY = "pmsrust.v1";
+let S = {solved:{}, code:{}, current:1, attempts:{}};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("rustrank.v1")) || {}); } catch (e) {}
+let LOCAL = false; // true when served by server.py (offline cargo); false on GitHub Pages (Rust Playground)
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+let P = [], cur = null, tab = "problem", fDiff = "all", fStat = "all", running = false, hintsShown = 0, solutionCache = {};
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- Rust highlighter ---------- */
+const KW = new Set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while".split(" "));
+const PRIM = new Set("i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str".split(" "));
+const TOK = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(b?"(?:\\[\s\S]|[^"\\])*"?)|('(?:\\.|[^\\'\n])'|'\\u\{[0-9a-fA-F]+\}')|('[A-Za-z_]\w*)|(#!?\[[^\]\n]*\]?)|(\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?(?:[iuf](?:8|16|32|64|128|size))?\b|\b0x[0-9a-fA-F_]+\b|\b0b[01_]+\b)|([A-Za-z_]\w*!)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+function hl(src){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    let cls = null;
+    if (m[1] || m[2]) cls = "c";
+    else if (m[3] || m[4]) cls = "s";
+    else if (m[5]) cls = "lt";
+    else if (m[6]) cls = "at";
+    else if (m[7]) cls = "n";
+    else if (m[8]) cls = "m";
+    else if (m[9]) cls = KW.has(m[9]) ? "k" : (/^[A-Z]/.test(m[9]) ? "ty" : "fn");
+    else if (m[10]) cls = KW.has(m[10]) ? "k" : (PRIM.has(m[10]) || /^[A-Z]/.test(m[10])) ? "ty" : null;
+    out += cls ? `<span class="${cls}">${t}</span>` : t;
+    last = TOK.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+/* ---------- tiny markdown ---------- */
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+}
+function md(src){
+  const lines = (src || "").split("\n"); let html = "", i = 0, para = [], list = null;
+  const flush = () => { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } if (list) { html += "<" + list.t + ">" + list.items.map(x => "<li>" + inline(x) + "</li>").join("") + "</" + list.t + ">"; list = null; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      flush(); const lang = l.slice(3).trim(); const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++; const code = buf.join("\n");
+      html += "<pre><code>" + (lang === "rust" || lang === "" ? hl(code) : esc(code)) + "</code></pre>"; continue;
+    }
+    let h = l.match(/^(#{1,6})\s+(.*)/);
+    if (h) { flush(); html += "<h3>" + inline(h[2]) + "</h3>"; i++; continue; }
+    let li = l.match(/^\s*[-*]\s+(.*)/), ol = l.match(/^\s*\d+[.)]\s+(.*)/);
+    if (li || ol) { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; }
+      const t = li ? "ul" : "ol"; if (!list || list.t !== t) { if (list) flush(); list = {t, items: []}; }
+      list.items.push((li || ol)[1]); i++; continue; }
+    if (!l.trim()) { flush(); i++; continue; }
+    if (list) flush();
+    para.push(l.trim()); i++;
+  }
+  flush(); return html;
+}
+
+/* ---------- sidebar ---------- */
+function stat(p){ return S.solved[p.id] ? "solved" : (S.attempts[p.id] ? "tried" : "todo"); }
+function seg(el, opts, val, set){
+  el.innerHTML = ""; opts.forEach(([v, label]) => { const b = document.createElement("button"); b.textContent = label; b.className = v === val ? "on" : ""; b.onclick = () => { set(v); renderSide(); }; el.appendChild(b); });
+}
+function renderSide(){
+  seg($("fdiff"), [["all","All"],["easy","Easy"],["medium","Medium"],["hard","Hard"]], fDiff, v => fDiff = v);
+  seg($("fstat"), [["all","Any status"],["todo","Unsolved"],["solved","Solved"]], fStat, v => fStat = v);
+  const q = $("q").value.toLowerCase().trim();
+  $("list").innerHTML = "";
+  P.filter(p => (fDiff === "all" || p.difficulty === fDiff) && (fStat === "all" || (fStat === "solved") === !!S.solved[p.id]) &&
+    (!q || (p.title + " " + p.concepts.join(" ")).toLowerCase().includes(q)))
+   .forEach(p => {
+    const d = document.createElement("div"); d.className = "item" + (cur && cur.id === p.id ? " active" : "");
+    const st = stat(p);
+    d.innerHTML = `<span class="num">${p.id}</span><span class="t">${esc(p.title)}</span><span class="pill ${p.difficulty}">${p.difficulty[0]}</span><span class="st">${st === "solved" ? "✅" : st === "tried" ? "•" : ""}</span>`;
+    d.onclick = () => open(p.id); $("list").appendChild(d);
+  });
+  const n = P.length, by = d => P.filter(p => p.difficulty === d && S.solved[p.id]).length, total = Object.keys(S.solved).filter(k => S.solved[k]).length;
+  $("ptext").textContent = `${total}/${n} solved · E ${by("easy")} · M ${by("medium")} · H ${by("hard")}`;
+  $("pbar").innerHTML = ["easy","medium","hard"].map(d => `<i style="width:${by(d) / Math.max(n,1) * 100}%;background:var(--${d === "easy" ? "green" : d === "medium" ? "yellow" : "red"})"></i>`).join("");
+}
+
+/* ---------- problem pane ---------- */
+function renderTabs(){
+  const tabs = [["problem","Problem"],["concepts","Key concepts"],["tests","Unit tests"],["hints","Hints"],["solution","Solution"]];
+  $("tabs").innerHTML = ""; tabs.forEach(([v, l]) => { const b = document.createElement("button"); b.textContent = l; b.className = v === tab ? "on" : ""; b.onclick = () => { tab = v; renderTabs(); renderBody(); }; $("tabs").appendChild(b); });
+}
+function renderBody(){
+  const p = cur, b = $("pbody");
+  if (tab === "problem") b.innerHTML = md(p.description);
+  else if (tab === "concepts") b.innerHTML = md(p.notes);
+  else if (tab === "tests") b.innerHTML = "<p>These are the exact tests your code must pass. They run inside <code>mod tests { use super::*; … }</code> after your code.</p><pre><code>" + hl(p.tests) + "</code></pre>";
+  else if (tab === "hints") {
+    b.innerHTML = p.hints.slice(0, hintsShown).map((h, i) => `<div class="hint"><b>Hint ${i + 1}.</b> ${inline(h)}</div>`).join("") +
+      (hintsShown < p.hints.length ? `<button class="btn" id="morehint">Show hint ${hintsShown + 1} of ${p.hints.length}</button>` : "");
+    const mh = $("morehint"); if (mh) mh.onclick = () => { hintsShown++; renderBody(); };
+  } else if (tab === "solution") {
+    if (solutionCache[p.id]) { b.innerHTML = "<p>Reference solution — compare after you have tried.</p><pre><code>" + hl(solutionCache[p.id]) + "</code></pre>"; return; }
+    b.innerHTML = `<p>${S.solved[p.id] ? "You solved this one. Compare with the reference." : "Try first — looking now skips the learning."}</p><button class="btn" id="showsol">Reveal solution</button>`;
+    $("showsol").onclick = async () => { if (p.solution) solutionCache[p.id] = p.solution; else { const r = await fetch("/api/solution/" + p.id); solutionCache[p.id] = (await r.json()).solution; } renderBody(); };
+  }
+}
+function open(id){
+  const p = P.find(x => x.id === id); if (!p) return;
+  if (cur) S.code[cur.id] = $("code").value;
+  cur = p; S.current = id; save(); hintsShown = 0;
+  $("title").textContent = `${p.id}. ${p.title}`;
+  $("meta").innerHTML = `<span class="pill ${p.difficulty}">${p.difficulty}</span>` + p.concepts.map(c => `<span class="concept">${esc(c)}</span>`).join("");
+  $("code").value = S.code[id] != null ? S.code[id] : p.starter; syncEditor();
+  $("code").scrollTop = 0;
+  $("status").textContent = S.solved[id] ? "✓ solved before" : ""; $("status").className = "status" + (S.solved[id] ? " ok" : "");
+  $("outbody").innerHTML = '<div class="empty">Write your solution, then run the unit tests.</div>';
+  const idx = P.indexOf(p); $("prev").disabled = idx === 0; $("next").disabled = idx === P.length - 1;
+  renderTabs(); renderBody(); renderSide();
+  const a = document.querySelector(".item.active"); if (a) a.scrollIntoView({block: "nearest"});
+}
+function step(d){ const i = P.indexOf(cur) + d; if (P[i]) open(P[i].id); }
+function nextUnsolved(){ const i = P.indexOf(cur); const n = P.slice(i + 1).concat(P.slice(0, i)).find(p => !S.solved[p.id]); open(n ? n.id : P[Math.min(i + 1, P.length - 1)].id); }
+
+/* ---------- editor ---------- */
+const ta = $("code");
+function syncEditor(){
+  $("hl").innerHTML = hl(ta.value) + "\n";
+  const n = ta.value.split("\n").length; let g = ""; for (let i = 1; i <= n; i++) g += i + "\n"; $("gutter").textContent = g;
+  syncScroll();
+}
+function syncScroll(){ $("hl").scrollTop = ta.scrollTop; $("hl").scrollLeft = ta.scrollLeft; $("gutter").scrollTop = ta.scrollTop; }
+ta.addEventListener("input", () => { syncEditor(); if (cur) { S.code[cur.id] = ta.value; save(); } });
+ta.addEventListener("scroll", syncScroll);
+function insert(text){ document.execCommand("insertText", false, text); }
+ta.addEventListener("keydown", e => {
+  const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); run(); return; }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const ls = v.lastIndexOf("\n", s - 1) + 1;
+    if (s === en && !e.shiftKey) { insert("    "); return; }
+    const le = v.indexOf("\n", en - 1) === -1 ? v.length : v.indexOf("\n", Math.max(en - 1, s));
+    const block = v.slice(ls, le);
+    const nb = e.shiftKey ? block.replace(/^ {1,4}/gm, "") : block.replace(/^/gm, "    ");
+    ta.setSelectionRange(ls, le); insert(nb); ta.setSelectionRange(ls, ls + nb.length); return;
+  }
+  if (e.key === "Enter") {
+    const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s), ind = line.match(/^\s*/)[0];
+    const opener = /[{(\[]\s*$/.test(line), closer = /^[}\])]/.test(v.slice(en));
+    e.preventDefault();
+    if (opener && closer) { insert("\n" + ind + "    \n" + ind); ta.setSelectionRange(s + ind.length + 5, s + ind.length + 5); }
+    else insert("\n" + ind + (opener ? "    " : ""));
+    return;
+  }
+  if (e.key === "}" && s === en) {
+    const ls = v.lastIndexOf("\n", s - 1) + 1, before = v.slice(ls, s);
+    if (/^\s+$/.test(before) && before.length >= 4) { e.preventDefault(); ta.setSelectionRange(s - 4, s); insert("}"); }
+  }
+});
+
+/* ---------- run ---------- */
+async function run(){
+  if (running || !cur) return; running = true;
+  const p = cur, code = ta.value; S.code[p.id] = code; S.attempts[p.id] = (S.attempts[p.id] || 0) + 1; save();
+  $("run").disabled = true; $("status").textContent = "compiling & running cargo test…"; $("status").className = "status run";
+  $("outbody").innerHTML = '<div class="empty">Running…</div>';
+  let r;
+  try { r = LOCAL ? await (await fetch("api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: p.id, code})})).json() : await runPlayground(p, code); }
+  catch (e) { r = {status: "error", tests: [], output: (LOCAL ? "Could not reach the local server. Is ./start.sh running?\n" : "Could not reach the Rust Playground (needs internet; run ./start.sh locally for offline).\n") + e}; }
+  running = false; $("run").disabled = false;
+  if (cur !== p) return;
+  const passed = r.tests.filter(t => t.ok).length, total = r.tests.length;
+  let html = "";
+  if (r.status === "passed") {
+    const first = !S.solved[p.id]; S.solved[p.id] = Date.now(); save(); renderSide();
+    $("status").textContent = `All ${total} tests passed`; $("status").className = "status ok";
+    html += `<div class="win"><span style="font-size:22px">🦀</span><div><b>${first ? "Solved!" : "Still passing."}</b> ${total}/${total} tests green.</div><span class="sp" style="flex:1"></span><button class="btn green" id="gonext">Next problem →</button></div>`;
+  } else if (r.status === "compile_error") {
+    $("status").textContent = "Compile error"; $("status").className = "status bad";
+    html += `<div>The compiler rejected the code. Read the first error — rustc messages usually say exactly what to change.</div>`;
+  } else if (r.status === "timeout") {
+    $("status").textContent = "Timed out"; $("status").className = "status bad";
+  } else {
+    $("status").textContent = total ? `${passed}/${total} tests passed` : "Failed"; $("status").className = "status bad";
+  }
+  html += r.tests.slice().sort((a, b) => a.ok - b.ok || a.name.localeCompare(b.name)).map(t => `<div class="tcase ${t.ok ? "ok" : "bad"}">${esc(t.name)}</div>`).join("");
+  const out = cleanOutput(r.output || "");
+  if (r.status === "passed") html += `<details><summary>cargo output</summary><div class="raw">${esc(out)}</div></details>`;
+  else html += `<div class="raw">${esc(out)}</div>`;
+  $("outbody").innerHTML = html;
+  const g = $("gonext"); if (g) g.onclick = nextUnsolved;
+}
+function buildSource(code, tests){ return code.replace(/\s+$/, "") + "\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + tests.replace(/\s+$/, "") + "\n}\n"; }
+async function runPlayground(p, code){
+  const res = await fetch("https://play.rust-lang.org/execute", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({channel: "stable", mode: "debug", edition: "2021", crateType: "lib", tests: true, backtrace: false, code: buildSource(code, p.tests)})});
+  if (!res.ok) throw new Error("Playground HTTP " + res.status);
+  const j = await res.json(), out = (j.stderr || "") + "\n" + (j.stdout || "");
+  const tests = [...(j.stdout || "").matchAll(/^test tests::(\S+) \.\.\. (ok|FAILED|ignored)/gm)].map(m => ({name: m[1], ok: m[2] === "ok"}));
+  let status;
+  if (/timed out|killed/i.test(j.exitDetail || "") && !tests.length) status = "timeout";
+  else if (!tests.length && /error(\[E\d+\])?:/.test(out) && !/test result/.test(out)) status = "compile_error";
+  else if (tests.length && tests.every(t => t.ok) && j.success) status = "passed";
+  else status = "failed";
+  return {status, tests, output: out};
+}
+function cleanOutput(o){
+  const lines = o.split("\n").filter(l => !/^\s*(Compiling|Finished|Running|Blocking|Locking|Updating|Doc-tests)\b/.test(l));
+  return lines.join("\n").replace(/src\/lib\.rs:(\d+):(\d+)/g, "line $1:$2").replace(/src\/lib\.rs/g, "your code").trim();
+}
+
+$("run").onclick = run; $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("reset").onclick = () => { if (cur && confirm("Replace your code with the starter code?")) { ta.value = cur.starter; S.code[cur.id] = cur.starter; save(); syncEditor(); } };
+$("q").oninput = renderSide;
+
+async function boot(){
+  try { const r = await fetch("api/problems"); if (!r.ok) throw 0; P = await r.json(); LOCAL = true; }
+  catch (e) { P = await (await fetch("problems.json")).json(); LOCAL = false; }
+  $("mode").innerHTML = LOCAL ? "offline · local <code>cargo test</code>" : "online · tests run on the official Rust Playground";
+  open(P.find(p => p.id === S.current) ? S.current : P[0].id);
+}
+boot().catch(e => { $("pbody").innerHTML = "<p>Could not load problems: " + esc(String(e)) + "</p>"; });
+</script>
+</body>
+</html>

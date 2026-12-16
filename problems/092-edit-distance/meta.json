@@ -1,0 +1,16 @@
+{
+  "id": 92,
+  "slug": "edit-distance",
+  "title": "Edit Distance",
+  "difficulty": "hard",
+  "concepts": [
+    "2D dynamic programming",
+    "chars vs bytes"
+  ],
+  "description": "Implement `levenshtein(a: &str, b: &str) -> usize`, the minimum number of single-character insertions, deletions, or substitutions needed to turn `a` into `b`.\n\nWork on Unicode characters (`char`), not bytes.\n\n**Examples**\n\n```\nlevenshtein(\"kitten\", \"sitting\") -> 3\nlevenshtein(\"flaw\", \"lawn\")      -> 2\nlevenshtein(\"héllo\", \"hello\")    -> 1\n```",
+  "notes": "### 2D dynamic programming\nA table `dp[i][j]` stores the answer for prefixes of two inputs. Each cell is computed from neighbouring cells already filled in, so the table is built in order.\n\n```rust\nlet mut dp = vec![vec![0usize; 3]; 4];\ndp[1][2] = dp[0][2] + 1;\n```\n\n### chars vs bytes\nA `&str` is UTF-8, so `s.len()` counts bytes and `s[i]` indexes bytes. To compare characters one by one, collect `s.chars()` into a `Vec<char>` first.\n\n```rust\nlet cs: Vec<char> = \"héllo\".chars().collect(); // cs.len() == 5\n```",
+  "hints": [
+    "Base row and column: `dp[i][0] = i` and `dp[0][j] = j`.",
+    "Answer is `dp[a.len()][b.len()]`."
+  ]
+}

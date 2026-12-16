@@ -1,0 +1,18 @@
+{
+  "id": 65,
+  "slug": "singly-linked-list",
+  "title": "Singly Linked List",
+  "difficulty": "medium",
+  "concepts": [
+    "Option<Box<Node>>",
+    "Option::take",
+    "recursion",
+    "ownership of linked nodes"
+  ],
+  "description": "Implement a singly linked stack of `i32` values:\n\n```\npub struct List { ... }\n```\n\nMethods:\n\n- `List::new() -> List`: empty list.\n- `push(&mut self, val: i32)`: add to the front.\n- `pop(&mut self) -> Option<i32>`: remove and return the front value, or `None` when empty.\n- `len(&self) -> usize` and `is_empty(&self) -> bool`.\n- `reverse(&mut self)`: reverse the order of the nodes in place.\n- `to_vec(&self) -> Vec<i32>`: front to back.\n\n**Examples**\n\n```\npush 1, push 2, push 3  ->  to_vec() == [3, 2, 1]\nafter reverse()         ->  to_vec() == [1, 2, 3]\n```",
+  "notes": "### Box and Option\n`Option<Box<Node>>` puts each node on the heap and uses `None` for the end of the list. `Box` gives the node a known size, which is needed for a recursive type.\n\n```rust\nstruct Node { val: i32, next: Option<Box<Node>> }\nlet n = Node { val: 1, next: None };\n```\n\n### take()\n`Option::take` replaces the value with `None` and returns the original. It is how you move a node out of a field you only have `&mut` access to. Without it, the borrow checker blocks moves out of `self.head`.\n\n```rust\nlet mut slot: Option<String> = Some(\"x\".into());\nlet old = slot.take(); // slot is now None\n```\n\n### Reversal\nPop each node off the old list and push it onto a new one. Only pointers move, not data.\n\n```rust\nlet mut v = vec![1, 2, 3];\nv.reverse(); // [3, 2, 1]\n```",
+  "hints": [
+    "`push`: `let next = self.head.take(); self.head = Some(Box::new(Node { val, next }));`.",
+    "`reverse`: keep `prev` and `cur`. For each node, take `node.next`, point `node.next` at `prev`, then move the node into `prev`."
+  ]
+}

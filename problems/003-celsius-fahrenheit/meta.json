@@ -1,0 +1,17 @@
+{
+  "id": 3,
+  "slug": "celsius-fahrenheit",
+  "title": "Celsius to Fahrenheit",
+  "difficulty": "easy",
+  "concepts": [
+    "f64",
+    "numeric casting with as",
+    "floating point comparison"
+  ],
+  "description": "Write three functions:\n\n- `c_to_f(c: f64) -> f64` converts Celsius to Fahrenheit: `F = C * 9/5 + 32`.\n- `f_to_c(f: f64) -> f64` converts Fahrenheit to Celsius: `C = (F - 32) * 5/9`.\n- `c_to_f_rounded(c: f64) -> i32` converts Celsius to Fahrenheit and rounds to the nearest whole degree, returning an `i32`.\n\n**Examples**\n```\nc_to_f(100.0)          -> 212.0\nf_to_c(32.0)           -> 0.0\nc_to_f_rounded(37.0)   -> 99     (98.6 rounds to 99)\n```",
+  "notes": "### `f64`\n`f64` is the default floating-point type. Literals like `9.0` must be written with a decimal point when the type is float. `9 / 5` on integers gives `1`, which is why the literals here are `9.0` and `5.0`.\n\n```rust\nlet ratio: f64 = 9.0 / 4.0; // 2.25\nlet whole = 9 / 4;       // 2 (integer division)\n```\n\n### Casting with `as`\n`as` converts between numeric types. Converting a float to an integer with `as` truncates toward zero, so round first with `.round()`, then cast.\n\n```rust\nlet x: f64 = 3.7;\nlet t = x as i32;        // 3, truncated toward zero\nlet r = x.round() as i32; // 4\n```\n\n### Comparing floats\nFloats are inexact. Compare with a tolerance, for example `(x - y).abs() < 1e-9`, rather than `==` on results of arithmetic.\n\n```rust\nlet a = 0.1 + 0.2;\nassert!((a - 0.3).abs() < 1e-9);\n```",
+  "hints": [
+    "Use `9.0 / 5.0`, not `9 / 5`, or integer division throws away the fraction.",
+    "Call `.round()` before `as i32`."
+  ]
+}

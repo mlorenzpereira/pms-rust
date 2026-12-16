@@ -1,0 +1,17 @@
+{
+  "id": 21,
+  "slug": "safe-division",
+  "title": "Safe Division",
+  "difficulty": "easy",
+  "concepts": [
+    "Option",
+    "None vs Some",
+    "checked arithmetic"
+  ],
+  "description": "Write `safe_div(a: i32, b: i32) -> Option<i32>`. Return `Some(quotient)` using integer division (truncated toward zero), or `None` when the division cannot be done: when `b` is 0, or when the result overflows (`i32::MIN / -1`).\n\n**Examples**\n\n```\nsafe_div(10, 2)   -> Some(5)\nsafe_div(7, 2)    -> Some(3)\nsafe_div(7, 0)    -> None\nsafe_div(i32::MIN, -1) -> None\n```",
+  "notes": "### Option\n`Option<T>` is `Some(T)` or `None`. It replaces null-style sentinels, so the caller is forced to handle the missing case.\n\n### Checked arithmetic\nInteger division panics on a zero divisor and overflows on `i32::MIN / -1`. The `checked_*` methods return `Option` instead of panicking: `checked_div` returns `None` for both cases.",
+  "hints": [
+    "`i32::checked_div` already returns `None` for a zero divisor and for overflow.",
+    "Other option: `if b == 0 { None } else { ... }`, then handle overflow separately."
+  ]
+}

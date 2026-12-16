@@ -1,0 +1,18 @@
+{
+  "id": 59,
+  "slug": "bank-account",
+  "title": "Bank Account",
+  "difficulty": "medium",
+  "concepts": [
+    "&mut self methods",
+    "Result with an error enum",
+    "? operator",
+    "u64 arithmetic"
+  ],
+  "description": "Model a bank account with integer cents (`u64`).\n\n- `pub struct Account` with a private `id: u32` and `balance: u64`. `Account::new(id)` starts with a zero balance.\n- `pub fn balance(&self) -> u64`\n- `pub fn deposit(&mut self, amount: u64) -> Result<(), BankError>`: adds `amount`. Zero is `InvalidAmount`.\n- `pub fn withdraw(&mut self, amount: u64) -> Result<(), BankError>`: subtracts `amount`. Zero is `InvalidAmount`. If `amount` exceeds the balance, return `InsufficientFunds { requested, available }` and leave the balance unchanged.\n- `pub fn transfer(from: &mut Account, to: &mut Account, amount: u64) -> Result<(), BankError>`: moves `amount` from `from` to `to`. If it fails, neither account changes.\n\n`BankError` is `#[derive(Debug, PartialEq)]` with variants `InvalidAmount` and `InsufficientFunds { requested: u64, available: u64 }`.",
+  "notes": "### Methods that mutate\n`&mut self` gives exclusive access to the account for the duration of the call. Two `&mut` references to the same account cannot coexist, so `transfer` takes two separate `&mut Account` arguments.\n\n```rust\nstruct Counter { n: u32 }\nimpl Counter {\n    fn bump(&mut self) { self.n += 1; }\n}\n```\n\n### Errors as values\n`Result<(), BankError>` makes failure part of the signature. Callers handle it with `match`, `if let`, or the `?` operator. The error enum carries the data a caller needs to explain the failure.\n\n```rust\nenum ParseErr { Empty }\nfn first(s: &str) -> Result<char, ParseErr> {\n    s.chars().next().ok_or(ParseErr::Empty)\n}\n```\n\n### Atomic transfer\nValidate before changing anything. Withdraw first; if that fails, nothing has changed. Deposit cannot fail after a successful withdrawal because the amount is already known to be non-zero.\n\n```rust\nfn take_one(a: &mut u32, b: &mut u32) -> Result<(), String> {\n    if *a == 0 { return Err(\"empty\".into()); }\n    *a -= 1;\n    *b += 1;\n    Ok(())\n}\n```",
+  "hints": [
+    "Check `amount == 0` first, then compare with `self.balance`.",
+    "In `transfer`, `from.withdraw(amount)?;` followed by `to.deposit(amount)` keeps the operation all-or-nothing."
+  ]
+}

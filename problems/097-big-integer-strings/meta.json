@@ -1,0 +1,16 @@
+{
+  "id": 97,
+  "slug": "big-integer-strings",
+  "title": "Big Integer Strings",
+  "difficulty": "hard",
+  "concepts": [
+    "digit vectors",
+    "carry propagation"
+  ],
+  "description": "Implement arbitrary-size non-negative integer arithmetic on decimal strings, without any big-number crate:\n\n- `add_strings(a: &str, b: &str) -> String`\n- `multiply_strings(a: &str, b: &str) -> String`\n\nInputs contain only ASCII digits. An empty input is treated as `\"0\"`. The result has no leading zeros (zero is `\"0\"`).\n\n**Examples**\n\n```\nadd_strings(\"999\", \"1\")                  -> \"1000\"\nmultiply_strings(\"123\", \"456\")          -> \"56088\"\nmultiply_strings(\"4294967296\", \"4294967296\") -> \"18446744073709551616\"\n```",
+  "notes": "### Digit vectors\nStore digits least-significant first, so index `i` has weight `10^i`. Reversing the string bytes gives that order.\n\n```rust\nlet d: Vec<u8> = \"123\".bytes().rev().map(|b| b - b'0').collect(); // [3, 2, 1]\n```\n\n### Carry propagation\nAdd digit by digit with a carry: `sum = a + b + carry`, keep `sum % 10`, and carry `sum / 10`. Multiplication adds all products first, then runs one carry pass.\n\n```rust\nlet s = 7 + 8; let digit = s % 10; let carry = s / 10; // 5, 1\n```",
+  "hints": [
+    "`b - b'0'` converts an ASCII digit to its value.",
+    "Strip high-order zeros at the end, keeping at least one digit."
+  ]
+}

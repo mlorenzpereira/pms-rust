@@ -1,0 +1,17 @@
+{
+  "id": 2,
+  "slug": "add-two-numbers",
+  "title": "Add Two Numbers",
+  "difficulty": "easy",
+  "concepts": [
+    "i32",
+    "function signatures",
+    "widening with as"
+  ],
+  "description": "Write `add(a: i32, b: i32) -> i64` that returns the sum as an `i64`, so the sum never overflows `i32`.\n\n**Examples**\n```\nadd(2, 3)            -> 5\nadd(i32::MAX, 1)     -> 2147483648\nadd(i32::MIN, i32::MIN) -> -4294967296\n```",
+  "notes": "### Signatures\nEvery parameter and the return type must be written out. Rust does not infer them across function boundaries.\n\n```rust\nfn triple(x: i32) -> i32 {\n    x * 3\n}\n```\n\n### Widening\n`a as i64` converts an `i32` to an `i64` without losing information. Adding two `i64` values cannot overflow here, because two `i32` values always fit in an `i64`.\n\n```rust\nlet small: i32 = 7;\nlet wide: i64 = small as i64;\n```\n\n### Overflow\nPlain `i32 + i32` panics in debug builds when the result overflows. Widening first avoids that.\n\n```rust\nlet big: i32 = 2_000_000_000;\nlet doubled = big as i64 * 2; // 4_000_000_000 fits in i64\n```",
+  "hints": [
+    "Cast each operand with `as i64` before adding.",
+    "The result type is already `i64`, so no further conversion is needed."
+  ]
+}

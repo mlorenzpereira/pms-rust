@@ -1,0 +1,18 @@
+{
+  "id": 54,
+  "slug": "fibonacci-iterator",
+  "title": "Fibonacci Iterator",
+  "difficulty": "medium",
+  "concepts": [
+    "implementing Iterator",
+    "associated type Item",
+    "next()",
+    "take/skip adaptors"
+  ],
+  "description": "Implement `Iterator` for `Fib`, a struct that yields the Fibonacci numbers `F(0), F(1), F(2), ...` as `u64`.\n\n`Fib::new()` starts the sequence at `F(0) = 0`. The iterator stops after the last value that fits in a `u64`, which is `F(93)`, so the full sequence has 94 items. Do not panic on overflow.\n\n**Examples**\n\n```\nFib::new().take(6).collect::<Vec<_>>()   // [0, 1, 1, 2, 3, 5]\nFib::new().skip(10).next()               // Some(55)\n```",
+  "notes": "### The Iterator trait\nAn iterator needs one method, `next(&mut self) -> Option<Self::Item>`, plus an associated type `Item`. Every adaptor (`take`, `skip`, `map`, `sum`, ...) comes for free once `next` exists.\n\n```rust\nstruct Countdown(u32);\nimpl Iterator for Countdown {\n    type Item = u32;\n    fn next(&mut self) -> Option<u32> {\n        if self.0 == 0 { None } else { self.0 -= 1; Some(self.0 + 1) }\n    }\n}\n```\n\n### Overflow\n`u64` cannot hold `F(94)`. Adding two `u64` values with `+` panics in debug builds when the result overflows. Doing the arithmetic in a wider type (`u128`) lets you stop cleanly at the boundary instead.\n\n```rust\nlet x: u64 = u64::MAX;\nassert_eq!(x.checked_add(1), None);\nlet y = x as u128 + 1; // fits in u128\n```",
+  "hints": [
+    "Store the pair `(a, b)` as the next two values. `next` returns `a` and then advances the pair to `(b, a + b)`.",
+    "Use `u128` for the stored state and check `a > u64::MAX as u128` to decide when to return `None`."
+  ]
+}

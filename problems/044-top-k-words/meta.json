@@ -1,0 +1,18 @@
+{
+  "id": 44,
+  "slug": "top-k-words",
+  "title": "Top K Words",
+  "difficulty": "medium",
+  "concepts": [
+    "HashMap counting",
+    "sort_by with tie-breaks",
+    "Ordering::then"
+  ],
+  "description": "Find the `k` most frequent words in a text.\n\n`top_k(text: &str, k: usize) -> Vec<(String, usize)>`:\n- A word is a maximal run of alphabetic characters. Digits, punctuation and whitespace separate words.\n- Words are lowercased before counting, so `\"The\"` and `\"the\"` are the same word.\n- Sort by count, highest first. Break ties alphabetically (ascending).\n- Return at most `k` pairs. If `k` is larger than the number of distinct words, return all of them.\n\n**Example**\n```\ntop_k(\"the cat the dog the cat\", 2) -> [(\"the\", 3), (\"cat\", 2)]\n```",
+  "notes": "### Counting\n`*map.entry(key).or_insert(0) += 1` is the standard counting idiom.\n\n### Multi-key sorting\n`sort_by` takes a comparator returning `Ordering`. `Ordering::then` / `then_with` chains a second comparison that only applies when the first is `Equal`. Reverse the count comparison with `b.cmp(&a)`.",
+  "hints": [
+    "`text.split(|c: char| !c.is_alphabetic())` splits on every non-letter. Filter out empty pieces.",
+    "`items.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)))` sorts by count descending, then word ascending.",
+    "`truncate(k)` cuts a `Vec` to at most k elements."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": 100,
+  "slug": "custom-smart-pointer",
+  "title": "Custom Smart Pointer",
+  "difficulty": "hard",
+  "concepts": [
+    "Deref and deref coercion",
+    "drop order"
+  ],
+  "description": "Implement two types.\n\n1. `MyBox<T>(T)`, a tuple struct with:\n   - `MyBox::new(value)` and `into_inner(self) -> T`\n   - `Deref<Target = T>` and `DerefMut`, so `*b`, method calls, and `&MyBox<String>` coercing to `&str` all work.\n2. `Guard`, a value that records its own drop. `Guard::new(name: &str, drops: Rc<Cell<usize>>, log: Rc<RefCell<Vec<String>>>)`. When a `Guard` is dropped, it increments `drops` by one and pushes `\"dropped <name>\"` onto `log`.\n\nAlso implement `pub fn greet(name: &str) -> String`, returning `\"Hello, <name>!\"`. It should accept `&MyBox<String>` through deref coercion.",
+  "notes": "### Deref and deref coercion\nImplementing `Deref<Target = T>` lets `*b` reach the inner value and lets method calls auto-deref. A `&MyBox<String>` is also coerced to `&String` and then `&str` where a `&str` is expected.\n\n```rust\nimpl<T> Deref for MyBox<T> { type Target = T; fn deref(&self) -> &T { &self.0 } }\n```\n\n### Drop order\nLocals are dropped in reverse declaration order when their scope ends. A binding named `_` drops its value immediately, while `_x` keeps it alive until scope end.\n\n```rust\nlet _a = Guard::new(); let _b = Guard::new(); // _b drops first\n```",
+  "hints": [
+    "`Rc<Cell<usize>>`: `get()` and `set()` work through a shared reference.",
+    "`log.borrow_mut().push(...)` needs `RefCell`."
+  ]
+}

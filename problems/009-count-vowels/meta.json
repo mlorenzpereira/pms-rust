@@ -1,0 +1,17 @@
+{
+  "id": 9,
+  "slug": "count-vowels",
+  "title": "Count Vowels",
+  "difficulty": "easy",
+  "concepts": [
+    "chars() iteration",
+    "filter and count",
+    "to_ascii_lowercase"
+  ],
+  "description": "Write `count_vowels(s: &str) -> usize` that counts the vowels `a e i o u` in `s`, in either case. Other characters, including `y`, do not count.\n\n**Examples**\n```\ncount_vowels(\"hello\")     -> 2\ncount_vowels(\"AEIOU\")     -> 5\ncount_vowels(\"rhythm\")    -> 0\n```",
+  "notes": "### `chars()`\n`s.chars()` iterates over Unicode scalar values, not bytes. A `&str` can contain multi-byte characters, so use `chars()` when you need one character at a time.\n\n```rust\nfor c in \"héy\".chars() {\n    println!(\"{c}\");\n}\n```\n\n### Filter and count\n`filter` keeps items for which the closure returns `true`. `count` returns how many items remain. Both are lazy iterator adaptors, so no intermediate `Vec` is created.\n\n```rust\nlet evens = [1, 2, 4].iter().filter(|n| **n % 2 == 0).count(); // 2\n```\n\n### Case\n`char::to_ascii_lowercase` turns `A` into `a` and leaves other characters alone, which keeps the match simple.\n\n```rust\nlet c = 'Q';\nassert_eq!(c.to_ascii_lowercase(), 'q');\n```",
+  "hints": [
+    "Match on `c.to_ascii_lowercase()` against `'a' | 'e' | 'i' | 'o' | 'u'`.",
+    "`matches!` is a convenient macro for that check."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 99,
+  "slug": "event-bus",
+  "title": "Event Bus",
+  "difficulty": "hard",
+  "concepts": [
+    "trait objects",
+    "shared state from handlers"
+  ],
+  "description": "Implement a publish/subscribe `EventBus` with this shape:\n\n```rust\npub struct Event { pub topic: String, pub payload: String }\n```\n\n- `EventBus::new() -> EventBus`\n- `subscribe<F: Fn(&Event) + 'static>(&mut self, topic: &str, handler: F) -> usize` registers a handler for a topic and returns a unique subscription id.\n- `unsubscribe(&mut self, id: usize) -> bool` removes a subscription; returns `false` if the id is unknown.\n- `emit(&self, event: &Event) -> usize` calls every handler subscribed to `event.topic`, in subscription order, and returns how many were called.\n- `subscriber_count(&self, topic: &str) -> usize`.\n\nHandlers are stored as boxed trait objects.",
+  "notes": "### Trait objects\n`Box<dyn Fn(&Event)>` stores closures of different types in one collection. The `'static` bound means the closure owns everything it captures, so `move` is usually needed.\n\n```rust\nlet f: Box<dyn Fn(i32)> = Box::new(move |x| println!(\"{}\", x + n));\n```\n\n### Shared state from handlers\nA handler cannot borrow the bus, so shared state goes through `Rc<RefCell<T>>`. Clone the `Rc` into the closure and mutate through `borrow_mut()` when the handler runs.\n\n```rust\nlet log = Rc::new(RefCell::new(Vec::new()));\nlet l = Rc::clone(&log);\nlet f = move || l.borrow_mut().push(1);\n```",
+  "hints": [
+    "Store `(id, Box<dyn Fn(&Event)>)` pairs in a `Vec` per topic.",
+    "`HashMap::entry(..).or_default()` creates the list on first subscribe.",
+    "Call a boxed handler with `h(event)`."
+  ]
+}

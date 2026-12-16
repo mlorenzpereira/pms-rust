@@ -1,0 +1,17 @@
+{
+  "id": 40,
+  "slug": "generic-stack",
+  "title": "Generic Stack",
+  "difficulty": "medium",
+  "concepts": [
+    "generic struct Stack<T>",
+    "Vec as backing store",
+    "Option returns"
+  ],
+  "description": "Implement a generic LIFO stack `Stack<T>` backed by a `Vec<T>`.\n\nMethods (the starter has the signatures and `todo!()` bodies):\n- `new() -> Self`: empty stack\n- `push(&mut self, item: T)`\n- `pop(&mut self) -> Option<T>`: removes and returns the top, or `None`\n- `peek(&self) -> Option<&T>`: borrows the top without removing it\n- `len(&self) -> usize`\n- `is_empty(&self) -> bool`",
+  "notes": "### Generic structs\n`struct Stack<T>` works for any element type. The `impl<T> Stack<T>` block gives methods for every `T`.\n\n### Vec as a stack\n`Vec::push` and `Vec::pop` already operate on the end of the vector, which is the top of the stack. `last()` gives a reference to the top.\n\n### Option returns\n`pop` and `peek` return `Option` because the stack may be empty. Returning `None` is safer than panicking.",
+  "hints": [
+    "`self.items.pop()` gives you `pop` almost for free.",
+    "`self.items.last()` returns `Option<&T>`, which is exactly the signature of `peek`."
+  ]
+}

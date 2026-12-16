@@ -1,0 +1,18 @@
+{
+  "id": 22,
+  "slug": "parse-an-integer",
+  "title": "Parse an Integer",
+  "difficulty": "easy",
+  "concepts": [
+    "Result",
+    "str::parse",
+    "map_err",
+    "the ? operator"
+  ],
+  "description": "Write `parse_age(s: &str) -> Result<u8, String>`.\n\n1. Trim surrounding whitespace from `s`.\n2. Parse it as an integer. If that fails, return `Err(\"not a number\".to_string())`.\n3. If the value is below 0 or above 150, return `Err(\"out of range\".to_string())`.\n4. Otherwise return `Ok(age as u8)`.\n\n**Examples**\n\n```\nparse_age(\" 42 \") -> Ok(42)\nparse_age(\"abc\")  -> Err(\"not a number\")\nparse_age(\"-1\")   -> Err(\"out of range\")\nparse_age(\"151\")  -> Err(\"out of range\")\n```",
+  "notes": "### Result\n`Result<T, E>` is `Ok(T)` or `Err(E)`. It is the standard way to report recoverable failure.\n\n### str::parse\n`s.parse::<T>()` converts a string to `T` and returns a `Result`. The target type is set by an annotation (`let n: i32 = ...`) or a turbofish (`parse::<i32>()`).\n\n### map_err and ?\n`map_err` converts one error type into another. The `?` operator returns early on `Err`.\n\n```rust\nlet n: i32 = s.parse().map_err(|_| \"bad\".to_string())?;\n```",
+  "hints": [
+    "Parse as `i32` first, so negative numbers reach the range check instead of failing the parse.",
+    "`(0..=150).contains(&n)` is a clean range check."
+  ]
+}

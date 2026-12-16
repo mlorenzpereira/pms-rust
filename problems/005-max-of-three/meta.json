@@ -1,0 +1,17 @@
+{
+  "id": 5,
+  "slug": "max-of-three",
+  "title": "Max of Three",
+  "difficulty": "easy",
+  "concepts": [
+    "if as an expression",
+    "std::cmp::max",
+    "nested calls"
+  ],
+  "description": "Write `max3(a: i32, b: i32, c: i32) -> i32` that returns the largest of the three values. Equal values are fine.\n\n**Examples**\n```\nmax3(1, 2, 3)   -> 3\nmax3(-1, -5, -2) -> -1\nmax3(7, 7, 7)   -> 7\n```",
+  "notes": "### `if` as an expression\nIn Rust `if` produces a value when each branch ends with an expression and no semicolon. `let m = if a > b { a } else { b };` is valid.\n\n```rust\nlet sign = if x < 0 { -1 } else { 1 };\n```\n\n### `std::cmp::max`\n`std::cmp::max(x, y)` returns the larger of two values of the same type. Nesting it handles three values: `max(a, max(b, c))`.\n\n```rust\nlet bigger = std::cmp::max(4, 9); // 9\n```",
+  "hints": [
+    "`std::cmp::max` takes two arguments, so call it twice.",
+    "Or write two `if` expressions that compare against each other."
+  ]
+}

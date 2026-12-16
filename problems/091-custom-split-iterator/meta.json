@@ -1,0 +1,16 @@
+{
+  "id": 91,
+  "slug": "custom-split-iterator",
+  "title": "Custom Split Iterator",
+  "difficulty": "hard",
+  "concepts": [
+    "lifetimes on iterators",
+    "Option::take"
+  ],
+  "description": "Implement `split_on(s: &str, delim: char) -> SplitOn<'_>`, a lazy iterator over the pieces of `s` separated by `delim`, without using `str::split`.\n\nThe output must match `str::split(delim)` exactly, including empty pieces:\n\n```\nsplit_on(\"a,b,,c\", ',') -> \"a\", \"b\", \"\", \"c\"\nsplit_on(\"a,\", ',')     -> \"a\", \"\"\nsplit_on(\"\", ',')      -> \"\"\n```\n\nThe delimiter may be any `char`, including multi-byte ones such as `'→'`.",
+  "notes": "### Lifetimes on iterators\nAn iterator struct with a lifetime `'a` can hold a borrowed `&'a str`. Its `Item` can then be a slice of that input without copying.\n\n```rust\nstruct Words<'a> { rest: &'a str }\n```\n\n### Option::take\n`take()` moves the value out of an `Option` and leaves `None` in its place. Using it in `next()` lets the iterator signal it has finished by returning `None`.\n\n```rust\nlet mut slot = Some(3);\nlet v = slot.take(); // v == Some(3), slot == None\n```",
+  "hints": [
+    "`str::find(char)` returns the byte index of the delimiter.",
+    "Advance past the delimiter with `delim.len_utf8()`, not `1`."
+  ]
+}

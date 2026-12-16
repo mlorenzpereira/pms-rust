@@ -1,0 +1,18 @@
+{
+  "id": 58,
+  "slug": "text-highlighter-with-lifetimes",
+  "title": "Text Highlighter with Lifetimes",
+  "difficulty": "medium",
+  "concepts": [
+    "struct holding &'a str",
+    "explicit lifetimes",
+    "lifetime elision in methods",
+    "returning borrowed slices"
+  ],
+  "description": "Define `pub struct Excerpt<'a> { pub text: &'a str }` with these methods:\n\n- `Excerpt::new(text: &'a str) -> Excerpt<'a>`\n- `first_sentence(&self) -> &'a str`: returns the text up to and including the first `.`, `!` or `?`. If there is no terminator, return the whole text.\n- `words(&self) -> Vec<&'a str>`: returns the whitespace-separated words, borrowed from the original text.\n\nAlso write `pub fn longer<'a>(a: &'a str, b: &'a str) -> &'a str` that returns the longer of the two strings. On a tie, return `a`.\n\n**Examples**\n\n```\nExcerpt::new(\"Hello world. Bye.\").first_sentence()  // \"Hello world.\"\nExcerpt::new(\"  the quick  fox \").words()           // [\"the\", \"quick\", \"fox\"]\nlonger(\"abc\", \"de\")                                  // \"abc\"\n```",
+  "notes": "### Structs that borrow\nA struct holding a reference needs a lifetime parameter, `Excerpt<'a>`. The struct cannot outlive the string it points into, and the compiler checks this for you.\n\n```rust\nstruct Name<'a> { first: &'a str }\nlet owned = String::from(\"Ada\");\nlet n = Name { first: &owned };\n```\n\n### Returning `&'a str` instead of `&str`\nReturning `&'a str` ties the result to the original text, not to `&self`. The caller can keep the slice after dropping the `Excerpt`.\n\n```rust\nfn first_word<'a>(s: &'a str) -> &'a str {\n    s.split(' ').next().unwrap_or(\"\")\n}\n```\n\n### Lifetime elision\nA method with `&self` gets an implicit lifetime for `self`. Because the returned slice comes from `self.text`, it must be named `'a`, which is what the struct's own lifetime provides.\n\n```rust\nimpl<'a> Name<'a> {\n    fn get(&self) -> &'a str { self.first }\n}\n```",
+  "hints": [
+    "`self.text.find(|c: char| matches!(c, '.' | '!' | '?'))` returns the byte index of the first terminator.",
+    "Copy the field into a local first (`let t: &'a str = self.text;`) so the returned slice has the full `'a` lifetime."
+  ]
+}

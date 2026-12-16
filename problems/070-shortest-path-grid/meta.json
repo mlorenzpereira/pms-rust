@@ -1,0 +1,18 @@
+{
+  "id": 70,
+  "slug": "shortest-path-grid",
+  "title": "Shortest Path in Grid",
+  "difficulty": "medium",
+  "concepts": [
+    "BFS with VecDeque",
+    "visited set",
+    "grid coordinates"
+  ],
+  "description": "Given a grid of `'.'` (open) and `'#'` (wall) cells, find the minimum number of moves from `start` to `end`. You may move up, down, left or right one cell at a time.\n\nReturn `None` if either endpoint is out of bounds or is a wall, or if `end` cannot be reached. Return `Some(0)` when `start == end` (and that cell is open).\n\n```rust\npub fn shortest_path(grid: &[Vec<char>], start: (usize, usize), end: (usize, usize)) -> Option<usize>\n```\n\n**Examples**\n\n```\ngrid [\"...\", \"...\", \"...\"], (0,0) -> (2,2)  => Some(4)\ngrid [\".#.\", \"##.\", \"...\"], (0,0) -> (0,2)  => None\n```",
+  "notes": "### BFS with VecDeque\nBreadth-first search explores cells in rings of increasing distance, so the first time you reach the target is the shortest path. Use a `VecDeque`: push new cells to the back with `push_back` and take the next cell from the front with `pop_front`.\n\n```rust\nlet mut queue = VecDeque::new();\nqueue.push_back(0);\nwhile let Some(x) = queue.pop_front() { /* ... */ }\n```\n\n### Visited set\nMark a cell as seen the moment you enqueue it, not when you dequeue it. Otherwise the same cell can be queued many times. Storing the distance in a grid-shaped `Vec<Vec<Option<usize>>>` gives you both the visited check and the answer.\n\n### Grid coordinates\nRows and columns are `usize`, which cannot go negative. To step to a neighbour, convert to `isize`, add the offset, and reject anything below zero or past the edge before converting back.\n\n```rust\nlet nr = r as isize + dr;\nif nr < 0 { continue; }\n```",
+  "hints": [
+    "Keep a queue of (row, col) pairs and a grid of distances; start by setting the start cell's distance to 0.",
+    "When you look at a neighbour, skip it if it is out of bounds, a wall, or already has a distance.",
+    "Return as soon as you assign a distance to `end`; that value is the shortest path length."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": 39,
+  "slug": "custom-errors-and-question",
+  "title": "Custom Errors and ?",
+  "difficulty": "medium",
+  "concepts": [
+    "custom error enum",
+    "? operator",
+    "impl Display for error",
+    "std::error::Error"
+  ],
+  "description": "Parse a point written as `\"x,y\"` into a `Point`, reporting failures with a custom error enum.\n\n- Whitespace around each number is allowed: `\" -1 , 2 \"` parses to `Point { x: -1, y: 2 }`.\n- No comma: `Err(ParseError::MissingComma)`.\n- More than one comma: `Err(ParseError::TooManyParts)`.\n- A part that is not an integer: `Err(ParseError::InvalidNumber(<trimmed part>))`.\n- `ParseError` must implement `Display`. Messages are up to you but must be non-empty.\n\nUse the `?` operator inside `parse_point` to propagate errors from `parse_coord`.",
+  "notes": "### Custom error enums\nModel each failure mode as a variant. Callers can then `match` on the exact cause. Carrying data (`InvalidNumber(String)`) keeps the context.\n\n### Display for errors\nImplement `Display` so the error can be printed. The `std::error::Error` impl is already in the starter, and it requires `Debug` and `Display`.\n\n### The ? operator\n`expr?` on a `Result` returns early with the `Err` (converted with `From` if needed). Otherwise it unwraps the `Ok`. It makes chains of fallible calls short.\n\n```rust\nfn read_two() -> Result<(i32, i32), ParseError> {\n    let a = parse_coord(\"1\")?;\n    let b = parse_coord(\"2\")?;\n    Ok((a, b))\n}\n```",
+  "hints": [
+    "`s.split_once(',')` gives `Option<(&str, &str)>`. Use `.ok_or(ParseError::MissingComma)?` to convert `None` to an error.",
+    "Check the second half with `contains(',')` for TooManyParts.",
+    "`s.trim().parse::<i32>()` then `.map_err(...)` builds InvalidNumber."
+  ]
+}

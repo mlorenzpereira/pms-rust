@@ -1,0 +1,17 @@
+{
+  "id": 88,
+  "slug": "generic-matrix",
+  "title": "Generic Matrix",
+  "difficulty": "hard",
+  "concepts": [
+    "generic struct",
+    "trait bounds",
+    "impl Mul"
+  ],
+  "description": "Implement a generic `Matrix<T>` stored row-major in a `Vec<T>`.\n\n- `Matrix::new(rows, cols, data) -> Result<Matrix<T>, String>` — error if `data.len() != rows * cols`.\n- `get(&self, r, c) -> Option<&T>` — `None` when out of bounds.\n- `multiply(&self, other: &Matrix<T>) -> Result<Matrix<T>, String>` — standard matrix product for `T: Copy + Default + Add<Output=T> + Mul<Output=T>`. An `(r x k)` times `(k2 x c)` with `k != k2` is an `Err`.\n- `impl Mul for Matrix<T>` (same bounds) which computes the same product and panics on shape mismatch.\n\n**Examples**\n\n```\n[[1,2,3],[4,5,6]] * [[7,8],[9,10],[11,12]] = [[58,64],[139,154]]\n```",
+  "notes": "### Generic struct\n`Matrix<T>` holds elements of any type. Methods that need no capabilities go in a plain `impl<T>` block.\n\n```rust\nstruct Wrapper<T> { value: T }\nimpl<T> Wrapper<T> { fn get(&self) -> &T { &self.value } }\n```\n\n### Trait bounds\nA bound like `T: Copy + Default + Add<Output = T>` restricts `T` to types that support those operations. Put the bound on the impl block that needs it.\n\n```rust\nfn sum<T: Copy + Default + std::ops::Add<Output = T>>(a: T, b: T) -> T { a + b }\n```\n\n### impl Mul\nImplementing `Mul` for a type makes `a * b` work. `Mul::mul` must return `Output` directly, so it cannot return a `Result`; keep fallible logic in a `Result`-returning method and let the operator call it.\n\n```rust\nimpl Mul for Pair { type Output = Pair; fn mul(self, r: Pair) -> Pair { /* ... */ self } }\n```",
+  "hints": [
+    "Index row-major: element `(r, c)` lives at `r * cols + c`.",
+    "Accumulate with `let mut acc = T::default();` then `acc = acc + a * b;`."
+  ]
+}

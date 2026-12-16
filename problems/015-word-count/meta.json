@@ -1,0 +1,17 @@
+{
+  "id": 15,
+  "slug": "word-count",
+  "title": "Word Count",
+  "difficulty": "easy",
+  "concepts": [
+    "split_whitespace",
+    "count",
+    "&str"
+  ],
+  "description": "Write `word_count(s: &str) -> usize` that returns the number of whitespace-separated words in `s`. Runs of spaces, tabs, and newlines count as a single separator, and leading or trailing whitespace adds no words.\n\n**Examples**\n```\nword_count(\"hello world\")              -> 2\nword_count(\"  many   spaces\\there\\n\") -> 3\nword_count(\"\")                         -> 0\n```",
+  "notes": "### `split_whitespace`\n`split_whitespace` splits on any run of Unicode whitespace and skips empty pieces. That is why repeated spaces and leading spaces do not create extra words.\n\n```rust\nlet parts: Vec<&str> = \"a  b\".split_whitespace().collect(); // [\"a\", \"b\"]\n```\n\n### Counting\n`count()` consumes an iterator and returns how many items it produced. It does not allocate a `Vec`.\n\n```rust\nlet n = [10, 20, 30].iter().count(); // 3\n```\n\n### Contrast with `split(' ')`\n`split(' ')` would produce empty strings for repeated spaces, which is the reason to prefer `split_whitespace` here.\n\n```rust\nlet parts: Vec<&str> = \"a,b\".split(',').collect(); // [\"a\", \"b\"]\n```",
+  "hints": [
+    "`s.split_whitespace().count()` is the whole answer.",
+    "Avoid `split(' ')`, which counts empty pieces."
+  ]
+}

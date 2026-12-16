@@ -1,0 +1,18 @@
+{
+  "id": 31,
+  "slug": "remove-duplicates",
+  "title": "Remove Duplicates",
+  "difficulty": "easy",
+  "concepts": [
+    "sort",
+    "dedup",
+    "retain",
+    "taking Vec by value"
+  ],
+  "description": "Write two functions:\n\n- `unique_sorted(v: Vec<i32>) -> Vec<i32>` consumes `v` and returns its values sorted in ascending order with duplicates removed.\n- `remove_negatives(v: &mut Vec<i32>)` removes every negative value from `v` in place. Zero and positive values stay, in their original order.\n\n**Examples**\n\n```\nunique_sorted(vec![3, 1, 2, 3, 1]) -> vec![1, 2, 3]\nlet mut v = vec![1, -2, 0, -3, 4];\nremove_negatives(&mut v);          // v == [1, 0, 4]\n```",
+  "notes": "### sort and dedup\n`Vec::sort` sorts in place. `Vec::dedup` removes consecutive equal elements, so sort first to remove all duplicates.\n\n### retain\n`Vec::retain(|x| ...)` keeps only the elements for which the closure returns `true`, in place and in order.",
+  "hints": [
+    "Sort before `dedup`, because `dedup` only removes adjacent duplicates.",
+    "`v.retain(|&x| x >= 0)` keeps non-negative values."
+  ]
+}

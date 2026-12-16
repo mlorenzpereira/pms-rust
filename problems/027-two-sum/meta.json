@@ -1,0 +1,17 @@
+{
+  "id": 27,
+  "slug": "two-sum",
+  "title": "Two Sum",
+  "difficulty": "easy",
+  "concepts": [
+    "HashMap lookups",
+    "enumerate",
+    "returning indices"
+  ],
+  "description": "Write `two_sum(nums: &[i32], target: i32) -> Option<(usize, usize)>`. Return the indices `(i, j)` with `i < j` such that `nums[i] + nums[j] == target`. Scan `j` from left to right and return the first pair found, which means the smallest `j`; for that `j`, use the smallest `i`. Return `None` if no pair exists. The same index may not be used twice.\n\n**Examples**\n\n```\ntwo_sum(&[2, 7, 11, 15], 9) -> Some((0, 1))\ntwo_sum(&[3, 2, 4], 6)      -> Some((1, 2))\ntwo_sum(&[1, 2, 3], 10)     -> None\n```",
+  "notes": "### Lookup table for pair finding\nA brute-force double loop is O(n^2). Storing each value's index in a `HashMap` as you go lets you check for the complement `target - nums[j]` in O(1).\n\n### enumerate\n`iter().enumerate()` yields `(index, &value)` pairs.\n\n### Keeping the first index\n`entry(v).or_insert(idx)` stores only the first index seen for a value, which gives the smallest `i`.",
+  "hints": [
+    "Look up `target - n` before inserting `n`, so an element can never pair with itself.",
+    "`if let Some(&i) = map.get(&(target - n))` reads the stored index."
+  ]
+}

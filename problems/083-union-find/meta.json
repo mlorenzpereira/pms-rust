@@ -1,0 +1,18 @@
+{
+  "id": 83,
+  "slug": "union-find",
+  "title": "Union-Find",
+  "difficulty": "hard",
+  "concepts": [
+    "path compression",
+    "union by rank",
+    "disjoint sets"
+  ],
+  "description": "Implement a disjoint-set (union-find) structure over the elements `0..n`.\n\n- `UnionFind::new(n)` — `n` singleton sets.\n- `find(x)` — representative of the set containing `x`. Use path compression.\n- `union(a, b)` — merge the sets containing `a` and `b`. Use union by rank. Returns `true` if two different sets were merged, `false` if they were already the same set.\n- `connected(a, b)` — whether `a` and `b` are in the same set.\n- `count()` — the current number of sets.\n\nAlso implement `count_components(n, edges)`, which returns the number of connected components of an undirected graph with `n` nodes and the given edges.\n\n```rust\npub struct UnionFind { /* fields */ }\nimpl UnionFind {\n    pub fn new(n: usize) -> Self\n    pub fn find(&mut self, x: usize) -> usize\n    pub fn union(&mut self, a: usize, b: usize) -> bool\n    pub fn connected(&mut self, a: usize, b: usize) -> bool\n    pub fn count(&self) -> usize\n}\npub fn count_components(n: usize, edges: &[(usize, usize)]) -> usize\n```\n\n**Examples**\n\n```\ncount_components(6, &[(0,1), (1,2), (3,4)]) => 3   // {0,1,2}, {3,4}, {5}\n```",
+  "notes": "### Path compression\nEach element stores a parent pointer, and the root of a set points to itself. `find` follows parents to the root. Path compression rewrites every visited node's parent to point directly at the root, so later lookups are much faster.\n\n```rust\nif self.parent[x] != x {\n    let root = self.find(self.parent[x]);\n    self.parent[x] = root;\n}\n```\n\n### Union by rank\nRank is an upper bound on a tree's height. When merging two roots, attach the shorter tree under the taller one; only when the ranks are equal does the merged tree grow, and then you increase the rank by one. Together with path compression this keeps operations nearly constant time.\n\n### Disjoint sets\nA disjoint-set structure answers 'are these two items in the same group?' and merges groups. Track the number of sets separately, decreasing it on each successful union, so `count()` is O(1).",
+  "hints": [
+    "Store parent as Vec<usize> initialised to 0..n, and rank as Vec<u8> initialised to zeros.",
+    "In find, recurse on the parent and write the returned root back into parent[x] before returning it.",
+    "In union, compare the two roots' ranks: attach the lower one under the higher one, and bump the rank only when they were equal."
+  ]
+}

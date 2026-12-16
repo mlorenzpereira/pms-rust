@@ -1,0 +1,17 @@
+{
+  "id": 28,
+  "slug": "ownership-move",
+  "title": "Ownership Move",
+  "difficulty": "easy",
+  "concepts": [
+    "move semantics",
+    "taking String by value",
+    "borrowing &String"
+  ],
+  "description": "Write two functions that differ in how they take their input:\n\n- `shout(s: String) -> String` takes ownership of `s` and returns `s` uppercased with `\"!\"` appended.\n- `shout_ref(s: &String) -> String` borrows `s`, returns the same result as `shout` would, and leaves the caller's `String` usable.\n\n**Examples**\n\n```\nshout(String::from(\"hi\"))     -> \"HI!\"\nlet s = String::from(\"hi\");\nshout_ref(&s)                -> \"HI!\"   // s is still usable afterwards\n```",
+  "notes": "### Move semantics\nAssigning or passing a non-`Copy` value like `String` moves it. The original binding can no longer be used. Taking `String` by value means the function owns the data.\n\n### Borrowing\nTaking `&String` (or better, `&str`) borrows the data. The caller keeps ownership, and the function must not outlive the borrow.\n\n### Choosing a parameter type\nWhen a function only reads the text, prefer `&str`: it accepts both `&String` and string literals.",
+  "hints": [
+    "Inside `shout`, `s.to_uppercase()` returns a new `String`, so you can reuse the name `s`.",
+    "`format!(\"{}!\", s.to_uppercase())` works in both functions."
+  ]
+}

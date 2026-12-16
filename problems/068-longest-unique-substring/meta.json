@@ -1,0 +1,18 @@
+{
+  "id": 68,
+  "slug": "longest-unique-substring",
+  "title": "Longest Unique Substring",
+  "difficulty": "medium",
+  "concepts": [
+    "sliding window",
+    "HashMap<char, usize>",
+    "char_indices / chars().enumerate()",
+    "usize arithmetic"
+  ],
+  "description": "Write `pub fn length_of_longest_substring(s: &str) -> usize` that returns the length, in characters, of the longest substring of `s` that contains no repeated character.\n\nCount `char`s, not bytes, so multi-byte text works.\n\n**Examples**\n\n```\n\"abcabcbb\"  -> 3   (\"abc\")\n\"bbbbb\"     -> 1   (\"b\")\n\"pwwkew\"    -> 3   (\"wke\")\n\"abba\"      -> 2   (\"ab\" or \"ba\")\n\"日本日\"     -> 2   (\"日本\")\n\"\"          -> 0\n```",
+  "notes": "### Sliding window\nKeep a window `[start, i]` with no repeated characters. When a character repeats, move `start` past its previous occurrence. The window never shrinks back, so the whole scan is O(n).\n\n```rust\nlet word = \"héllo\";\nlet first_two: String = word.chars().take(2).collect(); // \"hé\"\n```\n\n### Remembering the last index\nA `HashMap<char, usize>` stores the most recent index of each character. Check whether that index lies inside the current window before moving `start`. A stale entry from before `start` should be ignored.\n\n```rust\nuse std::collections::HashMap;\nlet mut seen: HashMap<char, usize> = HashMap::new();\nseen.insert('a', 0);\nlet prev = seen.get(&'a'); // Some(&0)\n```\n\n### Chars vs bytes\n`s.chars()` yields Unicode scalar values. Indices from `enumerate()` count characters, so `i + 1 - start` is the length in characters.\n\n```rust\nassert_eq!(\"é\".len(), 2);\nassert_eq!(\"é\".chars().count(), 1);\n```",
+  "hints": [
+    "For each `(i, c)`, if `c` was last seen at `j >= start`, set `start = j + 1`.",
+    "Update the map with `last.insert(c, i)` after the check, then take `best = max(best, i + 1 - start)`."
+  ]
+}

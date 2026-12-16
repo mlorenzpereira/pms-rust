@@ -1,0 +1,18 @@
+{
+  "id": 75,
+  "slug": "iterator-chains",
+  "title": "Iterator Chains",
+  "difficulty": "medium",
+  "concepts": [
+    "zip",
+    "windows and chunks",
+    "fold with enumerate"
+  ],
+  "description": "Implement four functions using iterator adaptors rather than explicit index loops:\n\n- `dot(a, b)` — dot product of two slices. If the lengths differ, only the overlapping prefix counts. Empty input gives `0`.\n- `pairwise_diffs(nums)` — the difference between each adjacent pair, `nums[i+1] - nums[i]`. Fewer than two elements gives an empty vector.\n- `chunk_sums(nums, size)` — the sum of each consecutive chunk of `size` elements; the last chunk may be shorter. A `size` of `0` gives an empty vector.\n- `weighted_sum(nums)` — sum of `(index + 1) * value` for every element, using 1-based weights.\n\n```rust\npub fn dot(a: &[i64], b: &[i64]) -> i64\npub fn pairwise_diffs(nums: &[i32]) -> Vec<i32>\npub fn chunk_sums(nums: &[i32], size: usize) -> Vec<i32>\npub fn weighted_sum(nums: &[i32]) -> i64\n```\n\n**Examples**\n\n```\ndot(&[1, 2, 3], &[4, 5, 6])      => 32\npairwise_diffs(&[1, 4, 9, 16])   => [3, 5, 7]\nchunk_sums(&[1, 2, 3, 4, 5], 2)  => [3, 7, 5]\nweighted_sum(&[1, 2, 3])         => 14\n```",
+  "notes": "### zip\n`a.iter().zip(b.iter())` walks two iterators in lockstep and stops at the shorter one. Combine it with `map` and `sum` to express a dot product in one expression.\n\n```rust\nlet s: i32 = [1, 2].iter().zip([3, 4].iter()).map(|(x, y)| x * y).sum();\n```\n\n### windows and chunks\n`windows(n)` yields overlapping sub-slices of length `n`, which suits pairwise comparisons. `chunks(n)` yields non-overlapping pieces and keeps a shorter final piece.\n\n```rust\nlet diffs: Vec<i32> = [1, 4, 9].windows(2).map(|w| w[1] - w[0]).collect();\n```\n\n### fold with enumerate\n`enumerate()` adds the index to each item. `fold` accumulates a single value across the iterator, so you can use both together for weighted totals.\n\n```rust\nlet total = [5, 6].iter().enumerate().fold(0, |acc, (i, &x)| acc + i as i32 * x);\n```",
+  "hints": [
+    "dot is zip, then map each pair to a product, then sum.",
+    "windows(2) gives you adjacent pairs; map each window to w[1] - w[0] and collect.",
+    "chunk_sums needs a guard for size 0 because chunks(0) panics; weighted_sum adds 1 to the index before multiplying."
+  ]
+}

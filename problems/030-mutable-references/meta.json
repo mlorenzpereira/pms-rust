@@ -1,0 +1,18 @@
+{
+  "id": 30,
+  "slug": "mutable-references",
+  "title": "Mutable References",
+  "difficulty": "easy",
+  "concepts": [
+    "&mut Vec<T>",
+    "push and extend",
+    "in-place modification",
+    "&mut [T]"
+  ],
+  "description": "Write two functions that modify their argument in place:\n\n- `append_squares(v: &mut Vec<i32>)` appends the square of each element that was in `v` before the call, in order. The original elements remain at the front. The squares must come from the original values only, not from values appended during the call.\n- `double_all(xs: &mut [i32])` multiplies every element by 2 in place.\n\n**Examples**\n\n```\nlet mut v = vec![1, 2, 3];\nappend_squares(&mut v);   // v == [1, 2, 3, 1, 4, 9]\n\nlet mut a = [1, -1];\ndouble_all(&mut a);       // a == [2, -2]\n```",
+  "notes": "### Mutable references\n`&mut T` lets a function change the caller's value without taking ownership. Only one mutable reference may exist at a time.\n\n### Vec vs slice\n`&mut Vec<T>` can change the length (push, extend). `&mut [T]` can only change elements in place. A `&mut Vec<T>` coerces to `&mut [T]`, so `double_all(&mut v)` works.\n\n### Iterating mutably\n`iter_mut()` yields `&mut T`. Dereference with `*x` to update.",
+  "hints": [
+    "Compute the squares into a new `Vec` first, then `extend`. Pushing while iterating `v` would not compile.",
+    "`for x in xs.iter_mut() { *x *= 2; }` is the whole body of `double_all`."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": 78,
+  "slug": "tree-parent-links",
+  "title": "Tree with Parent Links",
+  "difficulty": "hard",
+  "concepts": [
+    "Weak pointers",
+    "upgrade()",
+    "Rc<RefCell> tree nodes"
+  ],
+  "description": "Build a tree where each node holds strong references to its children and a weak reference to its parent. Weak links prevent reference cycles, so dropping the root frees the whole tree.\n\nThe types are given in the starter: `NodeRef = Rc<RefCell<TreeNode>>`, and `TreeNode` has `name`, `parent: Weak<...>` and `children: Vec<NodeRef>`.\n\nImplement:\n\n- `new_node(name)` — a node with no parent and no children.\n- `add_child(parent, child)` — set `child`'s parent to `parent` (weakly) and append `child` to `parent`'s children.\n- `parent_of(node)` — the parent, if it is still alive.\n- `depth(node)` — number of ancestors. The root has depth 0.\n- `path_to_root(node)` — names from `node` up to the root, inclusive, starting with `node`'s own name.\n\n```rust\npub type NodeRef = Rc<RefCell<TreeNode>>;\npub fn new_node(name: &str) -> NodeRef\npub fn add_child(parent: &NodeRef, child: &NodeRef)\npub fn parent_of(node: &NodeRef) -> Option<NodeRef>\npub fn depth(node: &NodeRef) -> usize\npub fn path_to_root(node: &NodeRef) -> Vec<String>\n```\n\n**Examples**\n\n```\nroot -> mid -> leaf\ndepth(leaf)            => 2\npath_to_root(leaf)     => [\"leaf\", \"mid\", \"root\"]\n```",
+  "notes": "### Weak pointers\n`Rc::downgrade(&rc)` creates a `Weak<T>`, which does not keep the value alive. Use it for back-references such as parent links; otherwise a parent and child that point at each other would never be freed.\n\n```rust\nuse std::rc::{Rc, Weak};\nlet rc = Rc::new(1);\nlet w: Weak<i32> = Rc::downgrade(&rc);\n```\n\n### upgrade()\n`Weak::upgrade` returns `Option<Rc<T>>`: `Some` if the value still exists and `None` if it has been dropped. Upgrading produces a new strong handle, so keep it only as long as you need it.\n\n```rust\nlet alive = w.upgrade().is_some();\n```\n\n### Rc<RefCell> tree nodes\nThe node is shared, so it is wrapped in `Rc`, and mutable fields go in `RefCell`. Call `borrow()` to read and `borrow_mut()` to write. Keep borrows short and drop them before calling another function that might borrow the same node.\n\n```rust\nnode.borrow_mut().children.push(Rc::clone(&child));\n```",
+  "hints": [
+    "new_node returns Rc::new(RefCell::new(TreeNode { ... })) with Weak::new() as the parent.",
+    "In add_child, set child.borrow_mut().parent = Rc::downgrade(parent) and push Rc::clone(child) onto the parent's children.",
+    "For depth and path_to_root, loop: take the parent with upgrade(), step up, and repeat until upgrade returns None."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 36,
+  "slug": "shapes-with-traits",
+  "title": "Shapes with Traits",
+  "difficulty": "medium",
+  "concepts": [
+    "traits",
+    "trait objects Box<dyn Trait>",
+    "dynamic dispatch"
+  ],
+  "description": "Define behaviour for shapes with a `Shape` trait, then sum areas across a heterogeneous collection.\n\nThe starter already defines the trait, the `Circle` and `Rectangle` structs, and the impl blocks (bodies are `todo!()`).\n\n- `Circle::area` = pi * r^2\n- `Rectangle::area` = width * height\n- `name()` returns `\"circle\"` or `\"rectangle\"`\n- `total_area(shapes)` sums `area()` over every shape. An empty slice gives `0.0`.\n\n**Examples**\n```\ntotal_area(&[Box::new(Rectangle { width: 2.0, height: 5.0 })]) -> 10.0\n```",
+  "notes": "### Traits\nA trait declares methods that types must implement. `impl Shape for Circle { ... }` provides them.\n\n### Trait objects\n`Box<dyn Shape>` is a heap-allocated value of *some* type that implements `Shape`. The concrete type is only known at runtime. Calls go through a vtable, which is dynamic dispatch.\n\n```rust\nlet shapes: Vec<Box<dyn Shape>> = vec![Box::new(Circle { radius: 1.0 })];\nfor s in &shapes { println!(\"{}\", s.area()); }\n```\n\n`&[Box<dyn Shape>]` takes a borrowed slice, so callers keep ownership.",
+  "hints": [
+    "Inside `total_area`, iterate with `shapes.iter()` and call `.area()` on each `Box<dyn Shape>`. Method calls auto-deref through the Box.",
+    "`std::f64::consts::PI` is available for the circle formula."
+  ]
+}

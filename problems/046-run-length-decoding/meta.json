@@ -1,0 +1,18 @@
+{
+  "id": 46,
+  "slug": "run-length-decoding",
+  "title": "Run-Length Decoding",
+  "difficulty": "medium",
+  "concepts": [
+    "char::to_digit",
+    "multi-digit counts",
+    "Result error handling"
+  ],
+  "description": "Decode a run-length encoded string produced by the format in problem 45.\n\n`decode(s: &str) -> Result<String, String>`\n- `\"3a1b2c\"` -> `Ok(\"aaabcc\")`\n- `\"12z\"` -> `Ok` with twelve `z` characters\n- `\"\"` -> `Ok(\"\")`\n\nReturn `Err` (with any message) when the input is malformed:\n- a character appears with no count before it, e.g. `\"a\"`\n- a count has no character after it, e.g. `\"3\"`\n- a count is zero, e.g. `\"0a\"`\n\nCounts can have more than one digit.",
+  "notes": "### char::to_digit\n`c.to_digit(10)` returns `Option<u32>`. `Some(d)` means the char is a decimal digit with value d.\n\n### Multi-digit numbers\nRead numbers left-to-right with `count = count * 10 + digit`. This is the same as building a decimal number from its digits.\n\n### Result\n`Result<T, E>` returns either `Ok(value)` or `Err(error)`. Use it for input that can be wrong. `Err(format!(...))` is a simple error value.",
+  "hints": [
+    "Keep a `count` and a flag `has_digits` that says whether you have seen any digits for the current run.",
+    "When you reach a non-digit, check `has_digits` and `count != 0` before pushing `count` copies.",
+    "After the loop, `has_digits == true` means a dangling count."
+  ]
+}

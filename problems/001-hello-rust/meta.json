@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "slug": "hello-rust",
+  "title": "Hello, Rust",
+  "difficulty": "easy",
+  "concepts": [
+    "functions",
+    "String vs &str",
+    "format! macro"
+  ],
+  "description": "Write a function `greet(name: &str) -> String` that returns `\"Hello, <name>!\"`.\n\nIf `name` is empty, return `\"Hello, world!\"`.\n\n**Examples**\n\n```\ngreet(\"Ferris\") -> \"Hello, Ferris!\"\ngreet(\"\")       -> \"Hello, world!\"\n```",
+  "notes": "### Functions\nDeclared with `fn`. Parameter and return types are required. The last expression without a `;` is the return value.\n\n```rust\nfn double(x: i32) -> i32 { x * 2 }\n```\n\n### `String` vs `&str`\n- `&str` is a borrowed view into text (string literals are `&'static str`).\n- `String` is an owned, growable heap buffer.\n\nTake `&str` as input (callers can pass either), return `String` when you build new text.\n\n### `format!`\nWorks like `println!` but returns a `String`: `format!(\"{}-{}\", a, b)`.",
+  "hints": [
+    "`name.is_empty()` tells you if the string is empty.",
+    "`format!(\"Hello, {}!\", name)` builds the result."
+  ]
+}

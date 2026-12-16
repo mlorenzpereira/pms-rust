@@ -1,0 +1,18 @@
+{
+  "id": 60,
+  "slug": "inventory-manager",
+  "title": "Inventory Manager",
+  "difficulty": "medium",
+  "concepts": [
+    "HashMap<String, u32> in a struct",
+    "entry API",
+    "Option for lookups",
+    "Result for errors"
+  ],
+  "description": "Build an `Inventory` that tracks item quantities by name using `HashMap<String, u32>`.\n\n- `Inventory::new()`: empty inventory.\n- `add(&mut self, item: &str, qty: u32)`: increases the stock of `item`. Adding `0` does nothing.\n- `remove(&mut self, item: &str, qty: u32) -> Result<u32, InventoryError>`: decreases stock and returns the remaining quantity. Returns `NotFound(item)` if the item is absent, or `InsufficientStock { item, requested, available }` if `qty` is larger than the stock. When the stock reaches zero, remove the item entirely.\n- `stock(&self, item: &str) -> Option<u32>`: `None` if the item is absent.\n- `total_items(&self) -> u32`: sum of all quantities.\n\n`InventoryError` derives `Debug` and `PartialEq`, with the variants above (`NotFound(String)` and `InsufficientStock { item: String, requested: u32, available: u32 }`).",
+  "notes": "### HashMap with owned keys\n`HashMap<String, u32>` owns its keys. Lookups take `&str` because `String` implements `Borrow<str>`, so `map.get(\"apple\")` works without allocating.\n\n```rust\nuse std::collections::HashMap;\nlet mut m: HashMap<String, u32> = HashMap::new();\nm.insert(\"a\".to_string(), 1);\nlet v = m.get(\"a\"); // &str lookup works\n```\n\n### The entry API\n`map.entry(key).or_insert(0)` returns a mutable reference to the value, inserting a default first if needed. It replaces the \"check then insert\" pattern.\n\n```rust\n*m.entry(\"b\".to_string()).or_insert(0) += 2;\n```\n\n### Option vs Result\nUse `Option` when absence is an ordinary answer (`stock`). Use `Result` when the caller needs to know why an operation failed (`remove`).\n\n```rust\nfn find(v: &[i32], x: i32) -> Option<usize> {\n    v.iter().position(|&y| y == x)\n}\n```",
+  "hints": [
+    "`*self.items.entry(item.to_string()).or_insert(0) += qty;` implements `add`.",
+    "In `remove`, `self.items.get(item)` tells you the current stock; call `self.items.remove(item)` when the new value is zero."
+  ]
+}

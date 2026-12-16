@@ -1,0 +1,17 @@
+{
+  "id": 11,
+  "slug": "palindrome-check",
+  "title": "Palindrome Check",
+  "difficulty": "easy",
+  "concepts": [
+    "normalization",
+    "to_lowercase / to_ascii_lowercase",
+    "filter on is_alphanumeric"
+  ],
+  "description": "Write `is_palindrome(s: &str) -> bool`. Ignore case and any character that is not a letter or digit, then check whether the text reads the same forwards and backwards.\n\n**Examples**\n```\nis_palindrome(\"A man, a plan, a canal: Panama\") -> true\nis_palindrome(\"race a car\")                     -> false\nis_palindrome(\"\")                               -> true\n```",
+  "notes": "### Normalizing text\nKeep only the characters that matter with `filter(|c| c.is_alphanumeric())`. Then fold case with `to_ascii_lowercase` so `A` and `a` compare equal.\n\n```rust\nlet cleaned: String = \"A-b!\".chars().filter(|c| c.is_alphabetic()).collect(); // \"Ab\"\n```\n\n### Comparing with the reverse\nCollect the cleaned characters into a `Vec<char>`. `iter().eq(iter().rev())` checks whether the sequence equals its reverse without building a second vector.\n\n```rust\nlet v = [1, 2, 1];\nassert!(v.iter().eq(v.iter().rev()));\n```",
+  "hints": [
+    "Build a `Vec<char>` of cleaned characters first.",
+    "`cleaned.iter().eq(cleaned.iter().rev())` checks the palindrome property."
+  ]
+}

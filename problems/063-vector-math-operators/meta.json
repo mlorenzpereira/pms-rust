@@ -1,0 +1,18 @@
+{
+  "id": 63,
+  "slug": "vector-math-operators",
+  "title": "Vector Math Operators",
+  "difficulty": "medium",
+  "concepts": [
+    "std::ops traits",
+    "Add, Sub, Mul, Neg",
+    "derive PartialEq",
+    "Copy types"
+  ],
+  "description": "Define `#[derive(Debug, Clone, Copy, PartialEq)] pub struct Vec2 { pub x: f64, pub y: f64 }` and implement:\n\n- `Add` and `Sub` for `Vec2` (component-wise, output `Vec2`)\n- `Mul<f64>` for `Vec2` (scale both components)\n- `Neg` for `Vec2` (negate both components)\n- `pub fn dot(self, other: Vec2) -> f64`\n\n**Examples**\n\n```\nVec2 { x: 1.0, y: 2.0 } + Vec2 { x: 3.0, y: 4.0 }   // Vec2 { x: 4.0, y: 6.0 }\nVec2 { x: 1.5, y: 2.0 } * 2.0                       // Vec2 { x: 3.0, y: 4.0 }\n-Vec2 { x: 1.0, y: -2.0 }                           // Vec2 { x: -1.0, y: 2.0 }\n```",
+  "notes": "### Operator traits\nEach operator maps to a trait in `std::ops`. `a + b` calls `Add::add(a, b)`, which takes `self` by value. Because `Vec2` is `Copy`, the operands are still usable afterward.\n\n```rust\nuse std::ops::Add;\n#[derive(Clone, Copy)]\nstruct P(i32);\nimpl Add for P {\n    type Output = P;\n    fn add(self, o: P) -> P { P(self.0 + o.0) }\n}\n```\n\n### Mul with a different right-hand type\n`impl Mul<f64> for Vec2` makes `v * 2.0` legal. It does not make `2.0 * v` legal; that would need `impl Mul<Vec2> for f64`, which you can add if you want it.\n\n```rust\nuse std::ops::Mul;\nstruct Money(u32);\nimpl Mul<u32> for Money {\n    type Output = Money;\n    fn mul(self, k: u32) -> Money { Money(self.0 * k) }\n}\n```\n\n### PartialEq for floats\n`f64` is not `Eq`, so `Vec2` derives only `PartialEq`. Tests with exact values (halves and integers) are safe here.\n\n```rust\nassert!(0.1 + 0.2 != 0.3);\nassert!((0.1f64 + 0.2 - 0.3).abs() < 1e-9);\n```",
+  "hints": [
+    "Each operator builds a new `Vec2` from the component results. The `self` and `other` arguments are already copies.",
+    "`dot` is `self.x * other.x + self.y * other.y`."
+  ]
+}

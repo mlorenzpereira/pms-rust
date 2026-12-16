@@ -1,0 +1,16 @@
+{
+  "id": 96,
+  "slug": "knapsack-01",
+  "title": "0/1 Knapsack",
+  "difficulty": "hard",
+  "concepts": [
+    "0/1 vs unbounded",
+    "rolling array"
+  ],
+  "description": "Implement `knapsack(items: &[(usize, u64)], capacity: usize) -> u64`. Each item is `(weight, value)`. Each item may be taken at most once. Return the maximum total value whose total weight is at most `capacity`.\n\n**Examples**\n\n```\nknapsack(&[(1,1),(3,4),(4,5),(5,7)], 7) -> 9   // items (3,4) and (4,5)\nknapsack(&[(2,3),(3,4),(4,5),(5,6)], 5) -> 7   // items (2,3) and (3,4)\n```",
+  "notes": "### 0/1 vs unbounded\nIn a 0/1 knapsack each item is used at most once. Looping capacity downward keeps each item from being counted twice, because later reads see only values from before this item.\n\n```rust\nfor c in (w..=cap).rev() { dp[c] = dp[c].max(dp[c - w] + v); }\n```\n\n### Rolling array\nOne row of length `capacity + 1` is enough. `dp[c]` holds the best value for capacity `c` using the items seen so far.\n\n```rust\nlet mut dp = vec![0u64; cap + 1];\n```",
+  "hints": [
+    "`dp[c] = max(dp[c], dp[c - w] + v)`, for `c` from `capacity` down to `w`.",
+    "Skip items with `w > capacity`."
+  ]
+}
