@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PMS Rust: offline Rust practice server. Usage: python3 server.py [port]"""
+"""SNSoft Rust Playground: offline Rust practice server. Usage: python3 server.py [port]"""
 import json, os, sys
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -58,5 +58,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8787
-    print("PMS Rust on http://127.0.0.1:%d" % port, flush=True)
+    print("SNSoft Rust Playground on http://127.0.0.1:%d" % port, flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

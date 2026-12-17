@@ -9,7 +9,7 @@
     async fn about_page() {
         let res = app().oneshot(get("/about")).await.unwrap();
         assert_eq!(res.status(), StatusCode::OK);
-        assert_eq!(body_string(res).await, "PMS Rust axum track");
+        assert_eq!(body_string(res).await, "SNSoft Rust Playground axum track");
     }
 
     #[tokio::test]

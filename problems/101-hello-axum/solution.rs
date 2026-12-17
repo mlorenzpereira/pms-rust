@@ -5,7 +5,7 @@ async fn root() -> &'static str {
 }
 
 async fn about() -> &'static str {
-    "PMS Rust axum track"
+    "SNSoft Rust Playground axum track"
 }
 
 pub fn app() -> Router {

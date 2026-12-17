@@ -1,4 +1,4 @@
-# PMS Rust curriculum (100 problems)
+# SNSoft Rust Playground curriculum (100 problems)
 
 Format per line: id. title — key concepts — task idea
 

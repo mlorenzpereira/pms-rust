@@ -1,4 +1,4 @@
-# PMS Rust
+# SNSoft Rust Playground
 
 HackerRank-style Rust practice: 120 problems, each with key-concept notes, hints, unit tests and a reference solution.
 
